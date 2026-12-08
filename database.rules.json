@@ -26,11 +26,7 @@
       ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
     },
     "players": {
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24"
-      }
+      ".read": "auth != null"
     },
     "show": {
       ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
@@ -72,7 +68,9 @@
       }
     },
     "rooms": {
-      ".read": "auth != null"
+      "$code": {
+        ".read": "auth != null && data.child('players').child(auth.uid).exists()"
+      }
     },
     "soloRoom": {
       "$uid": {
@@ -94,6 +92,44 @@
     "marketConfig": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "profiles": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "top10": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "revealed": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "known": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "missions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "hunt": {
+      ".read": "auth != null"
+    },
+    "kudos": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }

@@ -11,6 +11,7 @@ function localStore(db: Backend): Store {
     update: db.update,
     transaction: db.transaction,
     now: () => Date.now(),
+    local: true,
   };
 }
 

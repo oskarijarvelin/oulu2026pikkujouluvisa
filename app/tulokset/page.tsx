@@ -8,7 +8,10 @@ import { buildRows, fmt, GAMES } from "@/lib/games/leaderboard";
 import { SCORES_LOCK_AT } from "@/lib/games/logic";
 import type { Player } from "@/lib/show/types";
 import { Qr, Snow } from "@/components/show/ui";
+import { EventBanner, feedText, useNames, type FeedItem } from "@/components/games/common";
 import { cn } from "@/lib/utils";
+
+const COLS = `3rem 1fr repeat(${GAMES.length}, 6rem) 7rem`;
 
 export default function Tulokset() {
   const { db, error } = useBackend();
@@ -16,12 +19,21 @@ export default function Tulokset() {
   const scores = useValue<Record<string, Record<string, number>>>(db, "scores");
   const kauppa = useValue<Record<string, number>>(db, "market/kauppa");
   const timeouts = useValue<Record<string, { until: number }>>(db, "market/timeouts");
-  const feed = useValue<Record<string, { at: number; text: string }>>(db, "feed");
+  const feed = useValue<Record<string, FeedItem>>(db, "feed");
+  const names = useNames(db);
   const now = useNow(db, 1000);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
 
-  const rows = buildRows(players, scores, kauppa).filter((r) => r.total > 0 || Object.keys(r.per).length > 0);
+  const rows = buildRows(players, scores, kauppa, names.nameOf).filter((r) => r.total > 0 || Object.keys(r.per).length > 0);
   const feedItems = Object.values(feed || {})
     .sort((a, b) => b.at - a.at)
     .slice(0, 8);
@@ -51,7 +63,9 @@ export default function Tulokset() {
                 })}`}
           </p>
 
-          <div className="mb-2 hidden grid-cols-[3rem_1fr_repeat(4,7rem)_8rem] gap-3 px-5 text-sm uppercase tracking-wider opacity-60 md:grid">
+          <EventBanner db={db} />
+          <p className="mb-4 opacity-70 lg:text-lg">🤫 Nimimerkit ovat salaisia: vain top-10 ja paljastuneet näkyvät nimellä.</p>
+          <div style={{ gridTemplateColumns: COLS }} className="mb-2 hidden gap-3 px-5 text-sm uppercase tracking-wider opacity-60 md:grid">
             <span>#</span>
             <span>Nimi</span>
             {GAMES.map((g) => (
@@ -71,8 +85,9 @@ export default function Tulokset() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ type: "spring", stiffness: 140, damping: 20 }}
+                  style={wide ? { gridTemplateColumns: COLS } : undefined}
                   className={cn(
-                    "grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-2xl px-4 py-3 md:grid-cols-[3rem_1fr_repeat(4,7rem)_8rem] md:px-5",
+                    "grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-2xl px-4 py-3 md:px-5",
                     r.rank === 1 ? "bg-hilla" : r.rank === 2 ? "bg-white/25" : r.rank === 3 ? "bg-kanerva/60" : "bg-white/10",
                     db && r.uid === db.uid && "ring-2 ring-jakala",
                     i < 3 ? "text-xl lg:text-3xl" : "text-lg lg:text-2xl"
@@ -80,7 +95,7 @@ export default function Tulokset() {
                 >
                   <span className="font-black tabular-nums">{r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</span>
                   <span className="truncate font-semibold">
-                    {r.name}
+                    <span className={cn(!names.isKnown(r.uid) && "opacity-70")}>{r.name}</span>
                     {(timeouts?.[r.uid]?.until || 0) > now && <span className="ml-2" title="Jäähyllä">🥶</span>}
                   </span>
                   {GAMES.map((g) => (
@@ -114,7 +129,7 @@ export default function Tulokset() {
                     <span className="mr-2 text-sm opacity-50">
                       {new Date(f.at).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}
                     </span>
-                    {f.text}
+                    {feedText(f, names.nameOf)}
                   </motion.div>
                 ))}
               </AnimatePresence>

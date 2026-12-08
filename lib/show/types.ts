@@ -142,8 +142,8 @@ export interface PlayerScore {
   streak: number;
 }
 
+/** Julkinen läsnäolotieto. Nimimerkki on salainen: ks. lib/games/names.ts (profiles/{uid}). */
 export interface Player {
-  name: string;
   joinedAt: number;
 }
 

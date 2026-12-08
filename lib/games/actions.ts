@@ -1,27 +1,90 @@
-// Kaikkien palvelintoimintojen jakelu: visapelit (logic.ts) ja tori (market.ts).
-import { createRoom, GameError, joinRoom, leaveRoom, startRoom, answer, tick, type GameBanks, type RoomMode, type Store } from "./logic";
-import { betAccept, betCancel, betCreate, offerAccept, offerClose, offerCreate, poke, type BetGame, type Bundle, type Kps } from "./market";
+// Kaikkien palvelintoimintojen jakelu: visapelit (logic.ts), tori (market.ts),
+// nimimerkit (names.ts) sekä tonttujahti, tehtävät ja peukut (social.ts).
+import { GameError, type Store } from "./base";
+import { createRoom, joinRoom, leaveRoom, startRoom, answer, tick, type GameBanks, type RoomMode } from "./logic";
+import {
+  betAccept,
+  betCancel,
+  betCreate,
+  bountyCancel,
+  bountyCreate,
+  hostGift,
+  offerAccept,
+  offerClose,
+  offerCreate,
+  poke,
+  poolBet,
+  poolClose,
+  poolCreate,
+  poolResolve,
+  type BetGame,
+  type Bundle,
+  type Kps,
+} from "./market";
+import { refreshTop10, register } from "./names";
+import { claimTonttu, kudosNames, kudosSend, missionClaim, missionGet, setHint } from "./social";
 
 export type GameAction =
+  | { action: "register"; nick: string; realName: string; hint?: string }
   | { action: "create"; mode: RoomMode }
   | { action: "join"; code: string }
   | { action: "leave"; code: string }
   | { action: "start"; code: string }
   | { action: "answer"; code: string; i: number; choice: number }
   | { action: "tick"; code: string }
-  | { action: "poke"; target: string }
+  | { action: "poke"; nick: string }
   | { action: "offer"; to: string | null; give: Bundle; want: Bundle }
   | { action: "offerAccept"; id: string }
   | { action: "offerClose"; id: string }
   | { action: "bet"; to: string | null; stake: number; game: BetGame; choice?: Kps }
   | { action: "betAccept"; id: string; choice?: Kps }
-  | { action: "betCancel"; id: string };
+  | { action: "betCancel"; id: string }
+  | { action: "bounty"; target: string; amount: number }
+  | { action: "bountyCancel"; id: string }
+  | { action: "poolBet"; id: string; pick: string; stake: number }
+  | { action: "poolCreate"; title: string }
+  | { action: "poolClose"; id: string }
+  | { action: "poolResolve"; id: string; winner: string }
+  | { action: "gift" }
+  | { action: "tonttu"; code: string }
+  | { action: "missionGet" }
+  | { action: "missionClaim"; code: string }
+  | { action: "setHint"; hint: string }
+  | { action: "kudosNames" }
+  | { action: "kudos"; realName: string; msg?: string }
+  | { action: "refreshTop" };
 
 const str = (v: unknown) => String(v ?? "").replace(/[.#$\[\]\/]/g, "").slice(0, 64);
 
+/** Toiminnot, jotka voivat muuttaa pisteitä: top-10 lasketaan näiden jälkeen uudelleen */
+const SCORE_ACTIONS = new Set<GameAction["action"]>([
+  "poke",
+  "offer",
+  "offerAccept",
+  "bet",
+  "betAccept",
+  "bounty",
+  "bountyCancel",
+  "poolBet",
+  "poolResolve",
+  "tonttu",
+  "missionClaim",
+  "refreshTop",
+]);
+
 export async function runAction(store: Store, uid: string, banks: GameBanks, a: GameAction): Promise<any> {
-  const code = "code" in a ? String(a.code || "").replace(/\D/g, "").slice(0, 4) : "";
+  try {
+    return await dispatch(store, uid, banks, a);
+  } finally {
+    if (SCORE_ACTIONS.has(a?.action)) await refreshTop10(store).catch(() => {});
+  }
+}
+
+async function dispatch(store: Store, uid: string, banks: GameBanks, a: GameAction): Promise<any> {
+  const code = "code" in a && a.action !== "tonttu" && a.action !== "missionClaim" ? String(a.code || "").replace(/\D/g, "").slice(0, 4) : "";
   switch (a.action) {
+    case "register":
+      return register(store, uid, a);
     case "create":
       if (a.mode !== "haaste" && a.mode !== "soolo") throw new GameError("Tuntematon peli");
       return createRoom(store, uid, a.mode, banks);
@@ -36,19 +99,47 @@ export async function runAction(store: Store, uid: string, banks: GameBanks, a: 
     case "tick":
       return tick(store, code);
     case "poke":
-      return poke(store, uid, str(a.target));
+      return poke(store, uid, a.nick);
     case "offer":
-      return offerCreate(store, uid, a.to ? str(a.to) : null, a.give, a.want);
+      return offerCreate(store, uid, a.to || null, a.give, a.want);
     case "offerAccept":
       return offerAccept(store, uid, str(a.id));
     case "offerClose":
       return offerClose(store, uid, str(a.id));
     case "bet":
-      return betCreate(store, uid, a.to ? str(a.to) : null, a.stake, a.game, a.choice);
+      return betCreate(store, uid, a.to || null, a.stake, a.game, a.choice);
     case "betAccept":
       return betAccept(store, uid, str(a.id), a.choice);
     case "betCancel":
       return betCancel(store, uid, str(a.id));
+    case "bounty":
+      return bountyCreate(store, uid, str(a.target), a.amount);
+    case "bountyCancel":
+      return bountyCancel(store, uid, str(a.id));
+    case "poolBet":
+      return poolBet(store, uid, str(a.id), str(a.pick), a.stake);
+    case "poolCreate":
+      return poolCreate(store, uid, a.title);
+    case "poolClose":
+      return poolClose(store, uid, str(a.id));
+    case "poolResolve":
+      return poolResolve(store, uid, str(a.id), str(a.winner));
+    case "gift":
+      return hostGift(store, uid);
+    case "tonttu":
+      return claimTonttu(store, uid, str(a.code).replace(/[^a-z0-9]/gi, ""));
+    case "missionGet":
+      return missionGet(store, uid);
+    case "missionClaim":
+      return missionClaim(store, uid, a.code);
+    case "setHint":
+      return setHint(store, uid, a.hint);
+    case "kudosNames":
+      return kudosNames(store, uid);
+    case "kudos":
+      return kudosSend(store, uid, a.realName, a.msg);
+    case "refreshTop":
+      return { ok: true };
     default:
       throw new GameError("Tuntematon toiminto");
   }

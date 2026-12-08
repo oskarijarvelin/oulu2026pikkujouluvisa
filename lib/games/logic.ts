@@ -11,13 +11,9 @@
 //   scores/{uid}/{game}     – leaderboardiin laskettavat pisteet
 //   feed/{id}               – tulostaulun tapahtumavirta
 
-export interface Store {
-  get(path: string): Promise<any>;
-  update(values: Record<string, any>): Promise<void>;
-  /** Palauttaa committed=true, jos tämä kutsu voitti kilpailun */
-  transaction(path: string, fn: (cur: any) => any): Promise<{ committed: boolean; value: any }>;
-  now(): number;
-}
+import { GameError, SCORES_LOCK_AT, type Store } from "./base";
+import { feedEntry, nickOf, refreshTop10, scoreMultiplier } from "./names";
+export { GameError, SCORES_LOCK_AT, type Store } from "./base";
 
 export interface BankQuestion {
   text: string;
@@ -68,11 +64,6 @@ export const HAASTE_COUNTED = 3; // parhaat N kaksintaistelua lasketaan
 export const MAX_Q_POINTS = { haaste: 500, soolo: 1000 } as const;
 export const WIN_BONUS = 500;
 
-export const SCORES_LOCK_AT = Date.parse(
-  process.env.NEXT_PUBLIC_SCORES_LOCK_AT || "2026-12-14T00:00:00+02:00"
-);
-
-export class GameError extends Error {}
 
 /**
  * Transaktio olemassa olevaan arvoon. firebase-admin kutsuu fn:ää usein ensin arvolla null
@@ -107,9 +98,7 @@ async function assertNotTimedOut(store: Store, uid: string) {
 }
 
 async function playerName(store: Store, uid: string): Promise<string> {
-  const p = await store.get(`players/${uid}`);
-  if (!p?.name) throw new GameError("Liity ensin peliin nimelläsi");
-  return p.name;
+  return nickOf(store, uid);
 }
 
 export async function createRoom(store: Store, uid: string, mode: RoomMode, banks: GameBanks) {
@@ -323,15 +312,18 @@ async function publish(store: Store, code: string) {
   if (s.phase === "done") Object.assign(updates, await finalize(store, { ...room, players }));
 
   await store.update(updates);
+  if (s.phase === "done") await refreshTop10(store).catch(() => {});
 }
 
 async function finalize(store: Store, room: RoomPublic): Promise<Record<string, any>> {
   const updates: Record<string, any> = {};
   const rows = Object.entries(room.players || {}).map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0, bonus: 0, total: 0 }));
   const max = Math.max(...rows.map((r) => r.score));
+  // Juontajan tuplapisteet koskevat peliä, joka päättyy tapahtuman aikana
+  const mult = await scoreMultiplier(store);
   for (const r of rows) {
     if (room.mode === "haaste" && rows.length >= 2 && max > 0 && r.score === max) r.bonus = WIN_BONUS;
-    r.total = r.score + r.bonus;
+    r.total = (r.score + r.bonus) * mult;
   }
   rows.sort((a, b) => b.total - a.total);
   updates[`rooms/${room.code}/results`] = rows;
@@ -352,17 +344,23 @@ async function finalize(store: Store, room: RoomPublic): Promise<Record<string, 
     }
   }
   const id = `room-${room.code}`;
+  const x2 = mult > 1 ? " ⚡x2" : "";
   if (room.mode === "soolo") {
-    updates[`feed/${id}`] = { at: store.now(), text: `${rows[0].name} pelasi soolovisan: ${rows[0].total} p` };
+    updates[`feed/${id}`] = feedEntry(store.now(), `🎄 {0} pelasi soolovisan: ${rows[0].total} p${x2}`, [rows[0].uid]);
   } else {
-    const winners = rows.filter((r) => r.bonus > 0).map((r) => r.name);
-    const others = rows.filter((r) => r.bonus === 0).map((r) => r.name);
-    updates[`feed/${id}`] = {
-      at: store.now(),
-      text: winners.length
-        ? `⚔️ ${winners.join(" & ")} voitti kaksintaistelun${others.length ? ` (vastassa ${others.join(", ")})` : ""}`
+    // Kaksintaistelijat oppivat toistensa nimimerkit
+    for (const a of rows) for (const b of rows) if (a.uid !== b.uid) updates[`known/${a.uid}/${b.uid}`] = b.name;
+    const uids = rows.map((r) => r.uid);
+    const ph = (list: typeof rows) => list.map((r) => `{${uids.indexOf(r.uid)}}`).join(" & ");
+    const winners = rows.filter((r) => r.bonus > 0);
+    const others = rows.filter((r) => r.bonus === 0);
+    updates[`feed/${id}`] = feedEntry(
+      store.now(),
+      winners.length
+        ? `⚔️ ${ph(winners)} voitti kaksintaistelun${others.length ? ` (vastassa ${others.map((r) => `{${uids.indexOf(r.uid)}}`).join(", ")})` : ""}${x2}`
         : `⚔️ Kaksintaistelu päättyi tasan`,
-    };
+      uids
+    );
   }
   return updates;
 }

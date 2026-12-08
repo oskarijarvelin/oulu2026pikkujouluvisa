@@ -6,6 +6,7 @@ import { flatten } from "@/lib/show/driver";
 import type { Player, PlayerScore, ShowContent, ShowState } from "@/lib/show/types";
 import { PHASE_LABEL } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
+import { HostPanel } from "@/components/games/host-panel";
 
 export default function JuontoPage() {
   const { db, error } = useBackend();
@@ -18,7 +19,6 @@ export default function JuontoPage() {
   const driver = useValue<string>(db, "show/driver");
   const answers = useValue<Record<string, unknown>>(db, host.isHost && state?.qid ? `show/answers/${state.qid}` : null);
   const now = useNow(db, 500);
-  const pokesPaused = useValue<boolean>(db, "marketConfig/pokesPaused");
 
   if (error) return <Wrap>Yhteysvirhe: {error}</Wrap>;
   if (!db || host.checking) return <Wrap>Ladataan…</Wrap>;
@@ -123,12 +123,6 @@ export default function JuontoPage() {
         <SmallBtn onClick={() => send("speech")}>🔇 Puhe on/off</SmallBtn>
       </div>
 
-      <button
-        onClick={() => db.set("marketConfig/pokesPaused", !pokesPaused)}
-        className={cn("rounded-2xl py-3 font-semibold", pokesPaused ? "bg-puolukka" : "bg-white/10")}
-      >
-        {pokesPaused ? "🫵 Tökkäykset TAUOLLA, salli" : "🫵 Tökkäykset sallittu, tauota"}
-      </button>
 
       {top.length > 0 && (
         <div className="rounded-2xl bg-white/5 p-3">
@@ -143,6 +137,7 @@ export default function JuontoPage() {
           ))}
         </div>
       )}
+      <HostPanel db={db} />
       <button
         onClick={() => {
           if (confirm("Nollataanko koko show-peli? Kaikki show-pisteet poistetaan.")) send("reset");

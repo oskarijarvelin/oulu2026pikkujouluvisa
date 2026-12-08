@@ -27,6 +27,8 @@ import {
   unlockAudio,
 } from "@/lib/show/sound";
 import { CountdownRing, Leaderboard, OptionBadge, Qr, Snow } from "@/components/show/ui";
+import { EventBanner, feedText, useNames, type FeedItem, type NameOf } from "@/components/games/common";
+import { handleOf, type Profile } from "@/lib/games/names";
 import { cn } from "@/lib/utils";
 
 export default function ShowPage() {
@@ -40,6 +42,8 @@ export default function ShowPage() {
   const reveal = useValue<Reveal>(db, "show/reveal");
   const scores = useValue<Record<string, PlayerScore>>(db, "show/scores");
   const players = useValue<Record<string, Player>>(db, "players");
+  const profiles = useValue<Record<string, Profile>>(db, host.isHost ? "profiles" : null);
+  const names = useNames(db);
   const driverUid = useValue<string>(db, "show/driver");
   const control = useValue<{ cmd: string; id: string }>(db, "show/control");
   const content = useValue<ShowContent>(db, host.isHost ? "private/show" : null);
@@ -48,15 +52,15 @@ export default function ShowPage() {
     host.isHost && state?.qid ? `show/answers/${state.qid}` : null
   );
   const now = useNow(db, 100);
-  const feed = useValue<Record<string, { at: number; text: string }>>(db, "feed");
+  const feed = useValue<Record<string, FeedItem>>(db, "feed");
 
   const isDriver = !!db && host.isHost && driverUid === db.uid;
   const answeredCount = answers ? Object.keys(answers).length : 0;
   const playerCount = players ? Object.keys(players).length : 0;
 
   // ----- Moottori -----
-  const refs = useRef({ content, state, players, scores });
-  refs.current = { content, state, players, scores };
+  const refs = useRef({ content, state, profiles, scores });
+  refs.current = { content, state, profiles, scores };
   const driver = useMemo(
     () =>
       db
@@ -64,7 +68,7 @@ export default function ShowPage() {
             db,
             () => refs.current.content ?? null,
             () => refs.current.state ?? null,
-            () => refs.current.players ?? {},
+            () => refs.current.profiles ?? {},
             () => refs.current.scores ?? {}
           )
         : null,
@@ -355,7 +359,12 @@ export default function ShowPage() {
           joinUrl={joinUrl}
         />
       )}
-      {started && <FeedToasts feed={feed} sound={isDriver} />}
+      {started && (
+        <div className="pointer-events-none fixed bottom-20 left-1/2 z-40 -translate-x-1/2">
+          <EventBanner db={db} big />
+        </div>
+      )}
+      {started && <FeedToasts feed={feed} sound={isDriver} nameOf={names.nameOf} />}
       {toast && (
         <div className="fixed left-1/2 top-6 z-50 -translate-x-1/2 rounded-xl bg-puolukka px-6 py-3 text-xl font-bold">
           {toast}
@@ -410,7 +419,7 @@ function Lobby({
                 className="rounded-full px-5 py-2 text-2xl font-semibold"
                 style={{ background: COLORS[i % 4] }}
               >
-                {p.name}
+                {handleOf(uid)}
               </motion.span>
             ))}
           </AnimatePresence>
@@ -812,7 +821,7 @@ function Btn({ children, onClick, primary }: { children: React.ReactNode; onClic
 }
 
 /** Torin tapahtumat (tökkäykset, kaupat, vedot) ponnahtavat isolle näytölle. */
-function FeedToasts({ feed, sound }: { feed: Record<string, { at: number; text: string }> | null | undefined; sound: boolean }) {
+function FeedToasts({ feed, sound, nameOf }: { feed: Record<string, FeedItem> | null | undefined; sound: boolean; nameOf: NameOf }) {
   const seen = useRef<Set<string> | null>(null);
   const [items, setItems] = useState<{ id: string; text: string }[]>([]);
   useEffect(() => {
@@ -824,11 +833,12 @@ function FeedToasts({ feed, sound }: { feed: Record<string, { at: number; text: 
     }
     const fresh = keys.filter((k) => !seen.current!.has(k));
     fresh.forEach((k) => seen.current!.add(k));
-    const show = fresh.map((k) => ({ id: k, text: feed![k].text })).filter((x) => !x.text.startsWith("📺"));
+    const show = fresh.map((k) => ({ id: k, text: feedText(feed![k], nameOf) })).filter((x) => !x.text.startsWith("📺"));
     if (!show.length) return;
     if (sound) show.some((x) => x.text.startsWith("🫵")) ? sfx.timeUp() : sfx.pop();
     setItems((cur) => [...cur, ...show].slice(-3));
     show.forEach((x) => setTimeout(() => setItems((cur) => cur.filter((c) => c.id !== x.id)), 7000));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feed, sound]);
   return (
     <div className="pointer-events-none fixed right-6 top-6 z-40 flex w-[34vw] flex-col gap-3">

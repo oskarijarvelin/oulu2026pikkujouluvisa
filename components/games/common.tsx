@@ -1,9 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
-import type { Player } from "@/lib/show/types";
+import { gameAction } from "@/lib/games/client";
+import { NICK_MAX, handleOf, type Profile } from "@/lib/games/names";
+import { activeEvent, type HostEvent } from "@/lib/games/market";
+import { cn } from "@/lib/utils";
 
 export function Screen({ children, back }: { children: React.ReactNode; back?: boolean }) {
   return (
@@ -28,16 +31,16 @@ export function Spinner() {
   );
 }
 
-/** Varmistaa yhteyden ja pelaajan nimen ennen sisältöä. */
+/** Varmistaa yhteyden ja pelaajan profiilin ennen sisältöä. */
 export function JoinGate({
   children,
   back = true,
 }: {
-  children: (ctx: { db: Backend; me: Player }) => React.ReactNode;
+  children: (ctx: { db: Backend; me: Profile }) => React.ReactNode;
   back?: boolean;
 }) {
   const { db, error } = useBackend();
-  const me = useValue<Player>(db, db ? `players/${db.uid}` : null);
+  const me = useValue<Profile>(db, db ? `profiles/${db.uid}` : null);
   if (error) return <Screen back={back}>Yhteysvirhe: {error}</Screen>;
   if (!db || me === undefined)
     return (
@@ -49,46 +52,72 @@ export function JoinGate({
   return <>{children({ db, me })}</>;
 }
 
-function JoinForm({ db }: { db: Backend }) {
-  const [name, setName] = useState("");
+export function JoinForm({ db }: { db: Backend }) {
+  const [nick, setNick] = useState("");
+  const [realName, setRealName] = useState("");
+  const [hint, setHint] = useState("");
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     const saved = localStorage.getItem("playerName");
-    if (saved) setName(saved.slice(0, 24));
+    if (saved) setRealName(saved.slice(0, 40));
   }, []);
   return (
     <Screen>
       <form
-        className="flex flex-1 flex-col justify-center gap-5"
+        className="flex flex-1 flex-col justify-center gap-4"
         onSubmit={async (e) => {
           e.preventDefault();
-          const n = name.trim();
-          if (!n) return;
           setBusy(true);
-          localStorage.setItem("playerName", n);
+          setErr(null);
+          localStorage.setItem("playerName", realName.trim());
           try {
-            await db.set(`players/${db.uid}`, { name: n, joinedAt: db.ts() });
-          } catch (err: any) {
-            alert("Liittyminen epäonnistui: " + err.message);
+            await gameAction(db, { action: "register", nick, realName, hint });
+          } catch (er: any) {
+            setErr(er.message);
           }
           setBusy(false);
         }}
       >
         <div className="text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026</div>
         <h1 className="text-4xl font-black">Pikkujouluvisa</h1>
-        <label className="text-lg opacity-80" htmlFor="name">
-          Nimesi (näkyy tulostaululla)
+        <p className="opacity-85">
+          Pelaat <b>salaisella nimimerkillä</b>. Muut näkevät sen vain, jos nouset top-10:een tai paljastat sen itse. Tökkääminen ja kaupankäynti
+          vaativat toisen nimimerkin, joten varjele omaasi! 🤫
+        </p>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm opacity-80">Salainen nimimerkki</span>
+          <input
+            autoFocus
+            maxLength={NICK_MAX}
+            value={nick}
+            onChange={(e) => setNick(e.target.value)}
+            className="rounded-2xl px-5 py-3 text-2xl text-yotaivas"
+            placeholder="esim. Kuusenkerkkä"
+          />
         </label>
-        <input
-          id="name"
-          autoFocus
-          maxLength={24}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded-2xl px-5 py-4 text-2xl text-yotaivas"
-          placeholder="Etunimi S."
-        />
-        <button disabled={busy || !name.trim()} className="rounded-2xl bg-hilla py-4 text-2xl font-bold disabled:opacity-40">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm opacity-80">Oikea nimesi (näkyy vain juontajalle palkintoja varten)</span>
+          <input
+            maxLength={40}
+            value={realName}
+            onChange={(e) => setRealName(e.target.value)}
+            className="rounded-2xl px-5 py-3 text-xl text-yotaivas"
+            placeholder="Etunimi Sukunimi"
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm opacity-80">Vihje itsestäsi salaista tehtävää varten (vapaaehtoinen)</span>
+          <input
+            maxLength={80}
+            value={hint}
+            onChange={(e) => setHint(e.target.value)}
+            className="rounded-2xl px-5 py-3 text-lg text-yotaivas"
+            placeholder="esim. punainen villapaita, juon glögiä"
+          />
+        </label>
+        {err && <p className="rounded-xl bg-puolukka/80 p-3">{err}</p>}
+        <button disabled={busy || nick.trim().length < 2 || !realName.trim()} className="rounded-2xl bg-hilla py-4 text-2xl font-bold disabled:opacity-40">
           Liity mukaan
         </button>
       </form>
@@ -96,13 +125,93 @@ function JoinForm({ db }: { db: Backend }) {
   );
 }
 
+/**
+ * Nimet katsojan näkökulmasta: top-10, paljastetut, itse opitut ja oma nimimerkki.
+ * Muut näytetään anonyymillä tunnisteella.
+ */
+export function useNames(db: Backend | null) {
+  const top10 = useValue<Record<string, string>>(db, "top10");
+  const revealed = useValue<Record<string, { nick: string; why: string }>>(db, "revealed");
+  const known = useValue<Record<string, string>>(db, db ? `known/${db.uid}` : null);
+  const me = useValue<Profile>(db, db ? `profiles/${db.uid}` : null);
+  return useMemo(() => {
+    const map: Record<string, string> = {};
+    Object.entries(revealed || {}).forEach(([u, r]) => (map[u] = r.nick));
+    Object.assign(map, known || {}, top10 || {});
+    if (db && me?.nick) map[db.uid] = me.nick;
+    const nameOf = (uid?: string | null) => (uid ? map[uid] || handleOf(uid) : "Kuka tahansa");
+    return { map, nameOf, isKnown: (uid: string) => !!map[uid], top10: top10 || {}, revealed: revealed || {} };
+  }, [top10, revealed, known, me, db]);
+}
+
+export type NameOf = (uid?: string | null) => string;
+
+export interface FeedItem {
+  at: number;
+  text: string;
+  uids?: string[];
+}
+
+export function feedText(f: FeedItem, nameOf: NameOf) {
+  return f.text.replace(/\{(\d+)\}/g, (_, i) => nameOf(f.uids?.[Number(i)]));
+}
+
 /** Oma jäähy: palauttaa jäljellä olevan ajan ja tökkääjän nimen, tai null. */
 export function useMyTimeout(db: Backend | null) {
   const t = useValue<{ until: number; by: string }>(db, db ? `market/timeouts/${db.uid}` : null);
-  const by = useValue<Player>(db, t?.by ? `players/${t.by}` : null);
+  const by = useValue<string>(db, db && t?.by ? `known/${db.uid}/${t.by}` : null);
   const now = useNow(db, 1000);
   if (!t || t.until <= now) return null;
-  return { remaining: t.until - now, by: by?.name || "joku" };
+  return { remaining: t.until - now, by: by || handleOf(t.by) };
+}
+
+/** Juontajan käynnissä oleva tapahtuma (tuplapisteet / joulurauha) */
+export function useHostEvent(db: Backend | null) {
+  const ev = useValue<HostEvent>(db, "marketConfig/event");
+  const now = useNow(db, 1000);
+  const active = activeEvent(ev, now);
+  return active ? { ...active, remaining: active.until - now } : null;
+}
+
+export function EventBanner({ db, big }: { db: Backend | null; big?: boolean }) {
+  const ev = useHostEvent(db);
+  if (!ev) return null;
+  return (
+    <div
+      className={cn(
+        "rounded-3xl text-center font-black",
+        ev.type === "tupla" ? "animate-pulse bg-jakala text-yotaivas" : "bg-sky-700",
+        big ? "px-8 py-4 text-4xl" : "mb-4 px-4 py-3 text-xl"
+      )}
+    >
+      {ev.type === "tupla" ? "⚡ TUPLAPISTEET" : "🕊️ JOULURAUHA"} {fmtMs(ev.remaining)}
+      <div className={cn("font-semibold opacity-80", big ? "text-2xl" : "text-sm")}>
+        {ev.type === "tupla" ? "Soolovisa, kaksintaistelut, tontut ja tehtävät tuplana!" : "Ei tökkäyksiä eikä vetoja"}
+      </div>
+    </div>
+  );
+}
+
+/** Henkilökohtaiset viestit (tökkäykset, peukut, vihjeet) */
+export function Inbox({ db, limit = 5 }: { db: Backend; limit?: number }) {
+  const items = useValue<Record<string, { at: number; text: string }>>(db, `inbox/${db.uid}`);
+  const list = Object.values(items || {})
+    .sort((a, b) => b.at - a.at)
+    .slice(0, limit);
+  if (!list.length) return null;
+  return (
+    <div className="mb-5 rounded-3xl bg-white/10 p-4">
+      <div className="mb-2 text-sm uppercase tracking-widest opacity-60">📬 Viestit</div>
+      <div className="flex flex-col gap-2">
+        {list.map((m) => (
+          <div key={m.at + m.text} className="leading-snug">
+            <span className="mr-2 text-xs opacity-50">{new Date(m.at).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}</span>
+            {m.text}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function fmtMs(ms: number) {

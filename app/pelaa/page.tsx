@@ -5,11 +5,12 @@ import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import type { Answer, Player, PlayerScore, PublicQuestion, Reveal, ShowState } from "@/lib/show/types";
 import { COLORS, SHAPES } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
-import { JailScreen, useMyTimeout } from "@/components/games/common";
+import { JailScreen, JoinForm, useMyTimeout } from "@/components/games/common";
+import type { Profile } from "@/lib/games/names";
 
 export default function PelaaPage() {
   const { db, error } = useBackend();
-  const me = useValue<Player>(db, db ? `players/${db.uid}` : null);
+  const me = useValue<Profile>(db, db ? `profiles/${db.uid}` : null);
   const state = useValue<ShowState>(db, "show/state");
   const question = useValue<PublicQuestion>(db, "show/question");
   const reveal = useValue<Reveal>(db, "show/reveal");
@@ -20,7 +21,7 @@ export default function PelaaPage() {
 
   if (error) return <Shell>Yhteysvirhe: {error}</Shell>;
   if (!db || me === undefined) return <Shell><Spinner /></Shell>;
-  if (!me) return <Join onJoin={(name) => db.set(`players/${db.uid}`, { name, joinedAt: db.ts() })} />;
+  if (!me) return <JoinForm db={db} />;
 
   const phase = state?.phase || "lobby";
   const live = phase === "question" && question && question.qid === state?.qid;
@@ -29,7 +30,7 @@ export default function PelaaPage() {
   return (
     <Shell>
       <header className="flex items-center justify-between px-4 py-3 text-sm">
-        <span className="font-semibold">{me.name}</span>
+        <span className="font-semibold">{me.nick}</span>
         <span className="tabular-nums">
           {myScore ? (
             <>
@@ -102,56 +103,6 @@ function Message({ big, small }: { big: string; small: string }) {
       <div className="text-4xl font-black">{big}</div>
       <div className="text-lg opacity-75">{small}</div>
     </div>
-  );
-}
-
-function Join({ onJoin }: { onJoin: (name: string) => Promise<void> }) {
-  const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const saved = localStorage.getItem("playerName");
-    if (saved) setName(saved.slice(0, 24));
-  }, []);
-  return (
-    <Shell>
-      <form
-        className="flex flex-1 flex-col justify-center gap-5 px-6"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const n = name.trim();
-          if (!n) return;
-          setBusy(true);
-          localStorage.setItem("playerName", n);
-          try {
-            await onJoin(n);
-          } catch (err: any) {
-            alert("Liittyminen epäonnistui: " + err.message);
-          }
-          setBusy(false);
-        }}
-      >
-        <div className="text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026</div>
-        <h1 className="text-4xl font-black">Pikkujouluvisa</h1>
-        <label className="text-lg opacity-80" htmlFor="name">
-          Nimesi (näkyy isolla näytöllä)
-        </label>
-        <input
-          id="name"
-          autoFocus
-          maxLength={24}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="rounded-2xl px-5 py-4 text-2xl text-yotaivas"
-          placeholder="Etunimi S."
-        />
-        <button
-          disabled={busy || !name.trim()}
-          className="rounded-2xl bg-hilla py-4 text-2xl font-bold disabled:opacity-40"
-        >
-          Liity peliin
-        </button>
-      </form>
-    </Shell>
   );
 }
 

@@ -5,7 +5,6 @@
 import type { Backend } from "./backend";
 import type {
   Answer,
-  Player,
   PlayerScore,
   PublicQuestion,
   QuestionDef,
@@ -14,6 +13,10 @@ import type {
 } from "./types";
 import { scoreQuestion, shuffleIndexes } from "./scoring";
 import { TIMEOUT_MS } from "@/lib/games/market";
+import { feedEntry, handleOf, refreshTop10, type Profile } from "@/lib/games/names";
+
+/** Show-pelin top-N näkyy isolla näytöllä nimimerkillä, muut tunnisteella */
+const SHOW_NAMED = 10;
 
 export interface FlatQuestion {
   roundIndex: number;
@@ -67,7 +70,8 @@ export class ShowDriver {
     private db: Backend,
     private getContent: () => ShowContent | null,
     private getState: () => ShowState | null,
-    private getPlayers: () => Record<string, Player>,
+    /** juontajan näkemät profiilit (nimimerkki ja oikea nimi) */
+    private getPlayers: () => Record<string, Profile>,
     private getScores: () => Record<string, PlayerScore>
   ) {}
 
@@ -143,15 +147,25 @@ export class ShowDriver {
 
   private async goFinal() {
     const s = this.state();
-    const top = Object.values(this.getScores() || {})
-      .sort((a, b) => b.total - a.total)
+    const profiles = this.getPlayers() || {};
+    const top = Object.entries(this.getScores() || {})
+      .sort((a, b) => b[1].total - a[1].total)
       .slice(0, 3)
-      .map((p) => p.name);
+      .map(([uid]) => uid);
     const now = this.db.now();
-    await this.db.update({
-      "show/state": { ...s, phase: "final", seq: s.seq + 1 },
-      ...(top.length ? { [`feed/${now}-show`]: { at: now, text: `📺 Show-peli päättyi! Voittaja: ${top[0]}${top[1] ? `, 2. ${top[1]}` : ""}${top[2] ? `, 3. ${top[2]}` : ""}` } } : {}),
+    const updates: Record<string, any> = { "show/state": { ...s, phase: "final", seq: s.seq + 1 } };
+    // Palkintopallille nousseet paljastuvat
+    top.forEach((uid) => {
+      const nick = profiles[uid]?.nick;
+      if (nick) updates[`revealed/${uid}`] = { nick, why: "show" };
     });
+    if (top.length)
+      updates[`feed/${now}-show`] = feedEntry(
+        now,
+        `📺 Show-peli päättyi! Voittaja: {0}${top[1] ? ", 2. {1}" : ""}${top[2] ? ", 3. {2}" : ""}`,
+        top
+      );
+    await this.db.update(updates);
   }
 
   private async startQuestion(index: number) {
@@ -163,11 +177,12 @@ export class ShowDriver {
     let options = def.options;
     let voteUids: string[] | null = null;
     if (def.type === "vote" && def.optionsFrom === "players") {
-      const players = Object.entries(this.getPlayers() || {}).sort((a, b) =>
-        a[1].name.localeCompare(b[1].name, "fi")
-      );
+      // Äänestyksessä näytetään oikeat nimet: ne eivät paljasta nimimerkkejä
+      const players = Object.entries(this.getPlayers() || {})
+        .filter(([, p]) => p.realName)
+        .sort((a, b) => a[1].realName.localeCompare(b[1].realName, "fi"));
       voteUids = players.map(([uid]) => uid);
-      options = players.map(([, p]) => p.name);
+      options = players.map(([, p]) => p.realName);
     }
     let order: number[] | null = null;
     let items: string[] | undefined;
@@ -229,7 +244,7 @@ export class ShowDriver {
     });
     const players = this.getPlayers() || {};
     const names: Record<string, string> = {};
-    Object.entries(players).forEach(([uid, p]) => (names[uid] = p.name));
+    Object.entries(players).forEach(([uid, p]) => (names[uid] = p.nick));
 
     const result = scoreQuestion({
       q: def,
@@ -250,7 +265,7 @@ export class ShowDriver {
       const r = result.perPlayer[uid];
       const total = (prev?.total || 0) + (r?.points || 0);
       scores[uid] = {
-        name: players[uid]?.name || prev?.name || "?",
+        name: handleOf(uid),
         total,
         prevTotal: prev?.total || 0,
         rank: 0,
@@ -269,6 +284,9 @@ export class ShowDriver {
       sc.rank = i > 0 && sorted[i - 1].total === sc.total ? sorted[i - 1].rank : i + 1;
       if (!sc.prevRank) sc.prevRank = sc.rank;
     });
+    Object.entries(scores).forEach(([uid, sc]) => {
+      if (sc.rank <= SHOW_NAMED && players[uid]?.nick) sc.name = players[uid].nick;
+    });
 
     const updates: Record<string, any> = {
       "show/scores": scores,
@@ -282,6 +300,7 @@ export class ShowDriver {
     };
     Object.entries(scores).forEach(([uid, sc]) => (updates[`scores/${uid}/show`] = sc.total));
     await this.db.update(updates);
+    await refreshTop10(this.db).catch((e) => console.warn("top10", e));
   }
 
   reset() {

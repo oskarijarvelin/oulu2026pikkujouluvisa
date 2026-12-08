@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { JoinGate, Screen, fmtMs, useMyTimeout } from "@/components/games/common";
+import { EventBanner, Inbox, JoinGate, Screen, fmtMs, useMyTimeout, useNames } from "@/components/games/common";
 import { pokesOf, type Market } from "@/lib/games/market";
 import { useValue } from "@/lib/show/hooks";
 import { buildRows, fmt } from "@/lib/games/leaderboard";
 import type { Player, ShowState } from "@/lib/show/types";
+import type { Profile } from "@/lib/games/names";
 import type { Backend } from "@/lib/show/backend";
 import { cn } from "@/lib/utils";
 
@@ -14,15 +15,16 @@ export default function Home() {
   return <JoinGate back={false}>{({ db, me }) => <Hub db={db} me={me} />}</JoinGate>;
 }
 
-function Hub({ db, me }: { db: Backend; me: Player }) {
+function Hub({ db, me }: { db: Backend; me: Profile }) {
   const router = useRouter();
   const players = useValue<Record<string, Player>>(db, "players");
   const scores = useValue<Record<string, Record<string, number>>>(db, "scores");
   const show = useValue<ShowState>(db, "show/state");
   const market = useValue<Market>(db, "market");
   const jail = useMyTimeout(db);
+  const names = useNames(db);
   const [code, setCode] = useState("");
-  const rows = buildRows(players, scores, market?.kauppa);
+  const rows = buildRows(players, scores, market?.kauppa, names.nameOf);
   const mine = rows.find((r) => r.uid === db.uid);
   const showLive = show && show.phase !== "lobby" && show.phase !== "final";
   const soolo = mine?.per.soolo;
@@ -31,7 +33,11 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
   return (
     <Screen>
       <div className="mb-1 text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026 · Pikkujouluvisa</div>
-      <h1 className="mb-4 text-3xl font-black">Hei {me.name}! 🎄</h1>
+      <h1 className="text-3xl font-black">Hei {me.nick}! 🎄</h1>
+      <p className="mb-4 text-sm opacity-70">
+        {names.top10[db.uid] ? "Olet top-10:ssä, joten nimimerkkisi näkyy kaikille 👀" : names.revealed[db.uid] ? "Nimimerkkisi on paljastunut torilla 👀" : "Nimimerkkisi on vielä salainen 🤫"}
+      </p>
+      <EventBanner db={db} />
 
       {jail && (
         <div className="mb-4 rounded-3xl bg-sky-900/80 p-4 text-center">
@@ -39,6 +45,7 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
           <div className="text-sm opacity-80">Tökkääjä: {jail.by}</div>
         </div>
       )}
+      <Inbox db={db} />
       <Link href="/tulokset" className="mb-5 flex items-center justify-between rounded-3xl bg-white/10 p-5">
         <div>
           <div className="text-sm opacity-70">Kokonaispisteesi</div>
@@ -104,6 +111,21 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
           <div className="opacity-90">
             Tökkää kilpailija jäähylle, käy kauppaa ja lyö vetoa. Tökkäyksiä: {"🫵".repeat(pokesOf(market, db.uid)) || "0"}
           </div>
+        </Link>
+
+        <Link href="/tehtava" className="rounded-3xl bg-metsa p-5">
+          <div className="text-2xl font-black">🎯 Salainen tehtävä</div>
+          <div className="opacity-90">Etsi kohteesi vihjeen avulla ja pyydä häneltä koodi. Molemmat saavat pisteitä!</div>
+        </Link>
+
+        <div className="rounded-3xl bg-perameri p-5">
+          <div className="text-2xl font-black">🧝 Tonttujahti</div>
+          <div className="opacity-90">Paikalle on piilotettu QR-tonttuja. Skannaa puhelimen kameralla: ensimmäinen löytäjä saa eniten, ja jokainen tonttu kertoo vihjeen jonkun nimimerkistä.</div>
+        </div>
+
+        <Link href="/peukut" className="rounded-3xl bg-white/15 p-5">
+          <div className="text-2xl font-black">💛 Tonttupeukut</div>
+          <div className="opacity-90">Anna nimetön kiitos tai kehu. Eniten peukkuja saanut palkitaan maanantaina.</div>
         </Link>
 
         <Link href="/tulokset" className="rounded-3xl bg-white/10 p-5">

@@ -2,11 +2,14 @@
 
 | Sivu | Mitä |
 |---|---|
-| `/` | Pelaajan aloitussivu: liittyminen nimellä, omat pisteet ja linkit peleihin |
+| `/` | Pelaajan aloitussivu: liittyminen salaisella nimimerkillä, omat pisteet, viestit ja linkit peleihin |
 | `/show`, `/pelaa`, `/juonto` | Show-peli (alla) |
 | `/soolo` | Soolovisa: 10 kysymystä, yksi yritys, enintään 10 000 p |
 | `/haaste` | Kaksintaistelu 2–4 pelaajalle huonekoodilla: 7 kysymystä, voittajalle +500 p, tulostauluun lasketaan 3 parasta |
-| `/tori` | Tori: tökkäykset, pistekauppa ja vedot (alla) |
+| `/tori` | Tori: tökkäykset, pistekauppa, vedot, palkkiot ja tulosvedot (alla) |
+| `/tehtava` | Salainen tehtävä: etsi kohteesi ja pyydä häneltä koodi |
+| `/tonttu/{koodi}` | QR-tontun löytäminen (tontut luodaan ja tulostetaan sivulla `/juonto/tontut`) |
+| `/peukut` | Tonttupeukut: nimetön kiitos toiselle osallistujalle |
 | `/tulokset` | Reaaliaikainen tulostaulu. Isolla näytöllä mukana QR-koodi ja tapahtumavirta |
 
 Soolovisan ja kaksintaistelujen kysymykset ovat tiedostossa `content/games.json`. Ne päätyvät vain palvelimelle: rajapinta `/api/game` tarkistaa vastaukset ja kirjoittaa pisteet, joten selaimesta ei voi huijata.
@@ -18,15 +21,39 @@ Pisteet lukitaan ajan `NEXT_PUBLIC_SCORES_LOCK_AT` jälkeen (oletus ma 14.12. kl
 2. Lisää JSON ympäristömuuttujaksi `FIREBASE_SERVICE_ACCOUNT` Verceliin (Settings → Environment Variables) ja paikallisesti tiedostoon `.env.local`. Arvo voi olla yhdellä rivillä tai base64-koodattuna.
 3. Tee Vercelissä uusi julkaisu, jotta muuttuja tulee käyttöön.
 
+## Salaiset nimimerkit
+
+Liittyessään pelaaja antaa salaisen nimimerkin, oikean nimensä ja halutessaan vihjeen itsestään. Oikean nimen näkee vain juontaja (`/juonto` → palkintolista).
+
+- Nimimerkki näkyy muille vain, jos pelaaja on kokonaispisteissä **top-10:ssä**, nousee show-pelin **palkintopallille** tai tekee **julkisen tarjouksen tai vedon** torilla (torikauppias). Muut näkyvät tulostaululla anonyymillä tunnisteella, esim. ”🦊 #417”.
+- Nimimerkin voi myös **oppia**: kaupan, vedon, tökkäyksen, kaksintaistelun tai salaisen tehtävän osapuolet oppivat toistensa nimimerkit. Tonttujahdin tontut antavat vihjeitä nimimerkeistä.
+- Tökkäys, osoitettu tarjous ja osoitettu veto tehdään **nimimerkillä**. Väärä arvaus maksaa 25 p, ja seuraavaa voi yrittää vasta 15 sekunnin päästä.
+- Show-pelin äänestyskysymyksissä vaihtoehtoina ovat oikeat nimet, koska ne eivät paljasta nimimerkkejä.
+
 ## Tori: tökkäykset, kauppa ja vedot
 
 - **Tökkäys:** jokaisella on alussa 3 tökkäystä. Tökkäys lähettää valitun pelaajan 15 minuutin jäähylle. Jäähyllä ei voi vastata show-peliin (sääntö ja juontokone hylkäävät vastaukset), luoda huonetta tai liittyä huoneeseen, vastata kesken olevassa pelissä eikä käydä kauppaa. Jäähyn jälkeen pelaaja on 15 min suojassa uudelta tökkäykseltä. Itseään ei voi tökätä.
 - **Kauppa:** tarjous on muotoa ”annan X p + Y tökkäystä, pyydän Z p + W tökkäystä”, ja se osoitetaan yhdelle pelaajalle tai kaikille. Molemmilla puolilla on oltava jotain, joten lahjoituksia ei voi tehdä. Yhdellä puolella voi olla enintään 2000 p ja 3 tökkäystä. Tökkäyksiä voi siis myydä pisteillä, vaihtaa ja ostaa.
 - **Vedot:** kolikko tai kivi-sakset-paperi, panos 50–500 p. Voittaja vie häviäjän panoksen, ja kivi-sakset-paperin tasapelistä kumpikaan ei maksa. Haastajan valinta pysyy salassa, kunnes haaste otetaan vastaan.
 - Avoimia tarjouksia ja vetoja voi olla kerrallaan enintään 3. Pisteiden siirrot näkyvät tulostaulussa omana Tori-sarakkeenaan. Kauppaa tai vetoa ei voi tehdä, jos saldo ei riitä.
-- Tökkäykset näkyvät tapahtumavirrassa ja show-näytön kulmassa.
-- Juontaja voi tauottaa tökkäykset painikkeella `/juonto`-sivulla, esimerkiksi show-pelin ajaksi.
+- **Palkkiot:** kuka tahansa voi asettaa 50–500 p palkkion toisen pelaajan päähän. Kohteen voi valita tulostaululta ilman nimimerkkiä. Seuraava, joka tökkää kohteen, kuittaa kaikki hänen palkkionsa. Pisteet otetaan heti asettajan saldosta, ja palkkion voi perua, kunnes joku kuittaa sen. Kuittaamattomat palkkiot jäävät kuluiksi.
+- **Tulosvedot:** juontaja avaa vedon (esim. ”Kuka johtaa klo 23?”), pelaajat veikkaavat pelaajaa 50–300 p panoksella. Juontaja sulkee veikkauksen ja ratkaisee vedon. Potti jaetaan oikein veikanneiden kesken panosten suhteessa, ja jos kukaan ei osu, panokset palautetaan.
+- Tökkäykset näkyvät tapahtumavirrassa ja show-näytön kulmassa. Tökkääjä pysyy julkisesti salassa, mutta tökätty saa tietää hänen nimimerkkinsä.
 - Kaupat ja vedot lukittuvat samaan aikaan kuin pisteet.
+
+## Juontajan tapahtumat (`/juonto`)
+
+- **⚡ Tuplapisteet 10 min:** tapahtuman aikana päättyvät soolovisat ja kaksintaistelut sekä löydetyt tontut ja suoritetut tehtävät tuplaavat pisteensä. Show-peli ei tuplaannu.
+- **🕊️ Joulurauha 10 min:** ei tökkäyksiä eikä uusia vetoja.
+- **🎁 Lahjasade:** jokainen saa yhden tökkäyksen lisää.
+- **Tökkäysten tauko:** pysyvä kytkin, esimerkiksi show-pelin ajaksi.
+- **Tulosvedot** ja **palkintolista** oikeilla nimillä (top-10 ja lämpimin tonttu).
+
+## Tonttujahti, salainen tehtävä ja tonttupeukut
+
+- **Tonttujahti:** juontaja luo sivulla `/juonto/tontut` haluamansa määrän QR-tonttuja, tulostaa ne ja piilottaa juhlapaikalle. Ensimmäinen löytäjä saa 300 p, seuraavat 225, 150 ja 100, ja loput 50 p. Jokainen löytö antaa vihjeen jonkun tuntemattoman pelaajan nimimerkistä (alkukirjain ja pituus).
+- **Salainen tehtävä:** jokainen saa kohteen ja hänen vihjeensä (esim. ”punainen villapaita”). Kun löydät kohteen, pyydä häneltä hänen 4-numeroinen koodinsa. Etsijä saa 300 p, löydetty 100 p, ja molemmat oppivat toistensa nimimerkit. Sen jälkeen etsijä saa uuden kohteen.
+- **Tonttupeukut:** jokainen voi antaa viisi nimetöntä peukkua oikealla nimellä valituille henkilöille, yhden kullekin. Peukut eivät anna pisteitä. Eniten saanut palkitaan lämpimimpänä tonttuna.
 
 # Show-peli: yhteinen peli isolla näytöllä
 
