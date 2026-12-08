@@ -1,0 +1,119 @@
+[
+  {
+    "id": "kuoppa",
+    "kind": "arvoitus",
+    "title": "Kasvava kolo",
+    "text": "Mitä enemmän siitä otat, sitä suuremmaksi se kasvaa. Mikä se on?",
+    "answers": ["kuoppa", "reikä", "monttu", "kolo", "aukko"],
+    "points": 100,
+    "hint": "Lapio on tämän tekemisessä paras apu."
+  },
+  {
+    "id": "nappaimisto",
+    "kind": "arvoitus",
+    "title": "Avaimia ilman lukkoja",
+    "text": "Minulla on paljon avaimia (näppäimiä), mutta en avaa yhtään lukkoa. Minulla on välilyönti mutta ei huoneita. Voit painaa Enteriä, mutta et pääse ulos. Mikä olen?",
+    "answers": ["näppäimistö", "nappaimisto", "keyboard"],
+    "points": 100,
+    "hint": "Kirjoitat juuri nyt sellaisella, ehkä kosketusnäytöllä."
+  },
+  {
+    "id": "sukat",
+    "kind": "päättely",
+    "title": "Pimeä sukkalaatikko",
+    "text": "Tontun sukkalaatikossa on 6 punaista ja 6 vihreää sukkaa. Huoneessa on pilkkopimeää. Montako sukkaa tontun on vähintään otettava, jotta hänellä on varmasti kaksi samanväristä?",
+    "answers": ["3", "kolme"],
+    "points": 100,
+    "hint": "Värejä on vain kaksi. Mitä tapahtuu kolmannella sukalla?"
+  },
+  {
+    "id": "sarja",
+    "kind": "sarja",
+    "title": "Jatka sarjaa",
+    "text": "Mikä luku jatkaa sarjaa: 2, 3, 5, 7, 11, 13, …?",
+    "answers": ["17", "seitsemäntoista"],
+    "points": 100,
+    "hint": "Nämä luvut ovat jaollisia vain ykkösellä ja itsellään."
+  },
+  {
+    "id": "salakirjoitus",
+    "kind": "salakirjoitus",
+    "title": "Tonttujen salakirjoitus",
+    "text": "Tontut ovat siirtäneet jokaista kirjainta yhden askeleen eteenpäin aakkosissa (A→B, B→C …). Pura viesti: KPVMVQVLLJ",
+    "answers": ["joulupukki"],
+    "points": 200,
+    "hint": "Siirrä jokaista kirjainta yksi askel taaksepäin: K→J, P→O …"
+  },
+  {
+    "id": "toripolliisi",
+    "kind": "oulu",
+    "title": "Torin vartija",
+    "text": "Oulun kauppatorilla seisoo pyylevä pronssinen poliisi, joka on kaupungin tunnetuimpia maamerkkejä. Mikä on patsaan nimi?",
+    "answers": ["toripolliisi", "toripoliisi", "toripolliis"],
+    "points": 200,
+    "hint": "Nimi on murteella: tori + poliisi oululaisittain."
+  },
+  {
+    "id": "postimerkki",
+    "kind": "arvoitus",
+    "title": "Maailmanmatkaaja",
+    "text": "Matkustan koko maailman ympäri, mutta pysyn koko ajan nurkassa. Mikä olen?",
+    "answers": ["postimerkki", "merkki", "stamp"],
+    "points": 200,
+    "hint": "Löydät minut joulukortin kulmasta."
+  },
+  {
+    "id": "porot",
+    "kind": "päättely",
+    "title": "Porkkanapulma",
+    "text": "Joulupukki jakaa porkkanoita poroilleen. Jos jokainen poro saa 4 porkkanaa, 3 porkkanaa jää yli. Jos jokainen saa 5, porkkanoita puuttuu 6. Montako poroa joulupukilla on?",
+    "answers": ["9", "yhdeksän"],
+    "points": 200,
+    "hint": "Kun jokainen poro saa yhden porkkanan lisää, tarvitaan 3 + 6 porkkanaa lisää."
+  },
+  {
+    "id": "kinkku",
+    "kind": "salakirjoitus",
+    "title": "Numerojono",
+    "text": "Joulupöydän herkku on piilotettu numeroiksi, kun A = 1, B = 2, C = 3 … Pura: 11 – 9 – 14 – 11 – 11 – 21",
+    "answers": ["kinkku"],
+    "points": 200,
+    "hint": "Käytä kansainvälisiä aakkosia A–Z. K on 11. kirjain."
+  },
+  {
+    "id": "trencin",
+    "kind": "oulu",
+    "title": "Kulttuuripääkaupungin pari",
+    "text": "Oulu on Euroopan kulttuuripääkaupunki vuonna 2026. Mikä toinen kaupunki jakaa tittelin samana vuonna?",
+    "answers": ["trenčín", "trencin", "trenčin", "trencín"],
+    "points": 300,
+    "hint": "Kaupunki sijaitsee Slovakiassa Váh-joen varrella."
+  },
+  {
+    "id": "paketit",
+    "kind": "päättely",
+    "title": "Kolme pakettia",
+    "text": "Pöydällä on paketit A, B ja C, ja vain yhdessä niistä on lahja. A:n lapussa lukee ”Lahja on tässä”. B:n lapussa: ”Lahja ei ole tässä”. C:n lapussa: ”Lahja ei ole A:ssa”. Tiedetään, että vain yksi lapuista puhuu totta. Missä paketissa lahja on? Vastaa kirjaimella.",
+    "answers": ["b", "paketti b", "b:ssä", "bssa"],
+    "points": 300,
+    "hint": "Kokeile jokaista vaihtoehtoa vuorollaan ja laske, montako lappua olisi silloin totta."
+  },
+  {
+    "id": "lahjat",
+    "kind": "päättely",
+    "title": "Tonttujen lahjat",
+    "text": "Elli, Lassi ja Mimmi istuvat rivissä, ja jokainen sai eri lahjan: kirjan, sukat tai suklaata. Elli ei istu keskellä. Lassi istuu oikeassa reunassa. Sukat saanut istuu heti Mimmin vasemmalla puolella. Suklaata saanut istuu keskellä. Minkä lahjan Elli sai?",
+    "answers": ["sukat", "sukka", "sukkia"],
+    "points": 300,
+    "hint": "Selvitä ensin istumajärjestys: kuka voi istua vasemmassa reunassa?"
+  },
+  {
+    "id": "salaisuus",
+    "kind": "finaali",
+    "title": "Mestaripulma",
+    "text": "Pidät minut vain, jos et anna minua kenellekään. Heti kun kerrot minut, en ole enää olemassa. Tänä iltana jokaisella on minut nimimerkin muodossa. Mikä olen?",
+    "answers": ["salaisuus", "salaisuudet"],
+    "points": 300,
+    "hint": "🤫"
+  }
+]

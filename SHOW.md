@@ -7,6 +7,7 @@
 | `/soolo` | Soolovisa: 10 kysymystä, yksi yritys, enintään 10 000 p |
 | `/haaste` | Kaksintaistelu 2–4 pelaajalle huonekoodilla: 7 kysymystä, voittajalle +500 p, tulostauluun lasketaan 3 parasta |
 | `/tori` | Tori: tökkäykset, pistekauppa, vedot, palkkiot ja tulosvedot (alla) |
+| `/pulmat` | Joulupulmat: 13 pulman sarja omaan tahtiin (arvoitukset, salakirjoitukset, päättely, Oulu) |
 | `/tehtava` | Salainen tehtävä: etsi kohteesi ja pyydä häneltä koodi |
 | `/tonttu/{koodi}` | QR-tontun löytäminen (tontut luodaan ja tulostetaan sivulla `/juonto/tontut`) |
 | `/peukut` | Tonttupeukut: nimetön kiitos toiselle osallistujalle |
@@ -43,11 +44,21 @@ Liittyessään pelaaja antaa salaisen nimimerkin, oikean nimensä ja halutessaan
 
 ## Juontajan tapahtumat (`/juonto`)
 
-- **⚡ Tuplapisteet 10 min:** tapahtuman aikana päättyvät soolovisat ja kaksintaistelut sekä löydetyt tontut ja suoritetut tehtävät tuplaavat pisteensä. Show-peli ei tuplaannu.
+- **⚡ Tuplapisteet 10 min:** tapahtuman aikana päättyvät soolovisat ja kaksintaistelut sekä löydetyt tontut, suoritetut tehtävät ja ratkaistut pulmat tuplaavat pisteensä. Show-peli ei tuplaannu.
 - **🕊️ Joulurauha 10 min:** ei tökkäyksiä eikä uusia vetoja.
 - **🎁 Lahjasade:** jokainen saa yhden tökkäyksen lisää.
 - **Tökkäysten tauko:** pysyvä kytkin, esimerkiksi show-pelin ajaksi.
 - **Tulosvedot** ja **palkintolista** oikeilla nimillä (top-10 ja lämpimin tonttu).
+
+## Joulupulmat (`/pulmat`)
+
+Itsenäinen pulmasarja tiedostossa `content/pulmat.json`: arvoituksia, salakirjoituksia, päättelyä ja Oulu-tietoutta, 100–300 p kappale (koko sarja 2 600 p). Pulmat avautuvat yksi kerrallaan.
+
+- Vastaukset tarkistetaan palvelimella. Isoilla kirjaimilla, välimerkeillä ja tarkkeilla ei ole väliä (”Nappaimisto” = ”näppäimistö”). Hyväksyttäviä vastauksia voi antaa useita (`answers`).
+- Väärän vastauksen jälkeen on 3 sekunnin tauko.
+- **Vihje** puolittaa pulman pisteet. **Luovuttamalla** näkee vastauksen, ei saa pisteitä ja pääsee seuraavaan pulmaan.
+- Tapahtumavirtaan tulevat kunkin pulman ensimmäinen ratkaisija ja koko sarjan ratkaisijat. Tuplapisteet koskevat myös pulmia.
+- Pulmia voi muokata ja lisätä suoraan JSON-tiedostoon. Pulmat näytetään tiedoston järjestyksessä.
 
 ## Tonttujahti, salainen tehtävä ja tonttupeukut
 

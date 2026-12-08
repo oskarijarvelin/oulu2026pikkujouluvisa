@@ -18,14 +18,14 @@ export const MISSION_FOUND = 100;
 export const MISSION_COOLDOWN_MS = 10_000;
 export const KUDOS_MAX = 5;
 
-async function guardPlay(store: Store, uid: string) {
+export async function guardPlay(store: Store, uid: string) {
   const now = store.now();
   if (now > SCORES_LOCK_AT) throw new GameError("Pistekisa on päättynyt");
   const t = await store.get(`market/timeouts/${uid}`);
   if (t && t.until > now) throw new GameError(`Olet jäähyllä vielä ${Math.ceil((t.until - now) / 60000)} min`);
 }
 
-async function addScore(store: Store, uid: string, key: string, delta: number) {
+export async function addScore(store: Store, uid: string, key: string, delta: number) {
   await store.transaction(`scores/${uid}/${key}`, (cur) => (cur || 0) + delta);
 }
 

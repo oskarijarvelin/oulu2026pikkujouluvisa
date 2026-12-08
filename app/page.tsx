@@ -113,6 +113,13 @@ function Hub({ db, me }: { db: Backend; me: Profile }) {
           </div>
         </Link>
 
+        <Link href="/pulmat" className="rounded-3xl bg-puolukka/80 p-5">
+          <div className="text-2xl font-black">🧩 Joulupulmat</div>
+          <div className="opacity-90">
+            13 pulmaa omaan tahtiin: arvoituksia, salakirjoituksia ja päättelyä. {mine?.per.pulmat !== undefined && `Pisteet: ${fmt(mine.per.pulmat)} p`}
+          </div>
+        </Link>
+
         <Link href="/tehtava" className="rounded-3xl bg-metsa p-5">
           <div className="text-2xl font-black">🎯 Salainen tehtävä</div>
           <div className="opacity-90">Etsi kohteesi vihjeen avulla ja pyydä häneltä koodi. Molemmat saavat pisteitä!</div>

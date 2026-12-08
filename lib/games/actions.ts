@@ -22,6 +22,7 @@ import {
   type Kps,
 } from "./market";
 import { refreshTop10, register } from "./names";
+import { pulmaGuess, pulmaHint, pulmaList, pulmaSkip } from "./pulmat";
 import { claimTonttu, kudosNames, kudosSend, missionClaim, missionGet, setHint } from "./social";
 
 export type GameAction =
@@ -52,7 +53,11 @@ export type GameAction =
   | { action: "setHint"; hint: string }
   | { action: "kudosNames" }
   | { action: "kudos"; realName: string; msg?: string }
-  | { action: "refreshTop" };
+  | { action: "refreshTop" }
+  | { action: "pulmat" }
+  | { action: "pulmaGuess"; id: string; answer: string }
+  | { action: "pulmaHint"; id: string }
+  | { action: "pulmaSkip"; id: string };
 
 const str = (v: unknown) => String(v ?? "").replace(/[.#$\[\]\/]/g, "").slice(0, 64);
 
@@ -70,6 +75,7 @@ const SCORE_ACTIONS = new Set<GameAction["action"]>([
   "tonttu",
   "missionClaim",
   "refreshTop",
+  "pulmaGuess",
 ]);
 
 export async function runAction(store: Store, uid: string, banks: GameBanks, a: GameAction): Promise<any> {
@@ -140,6 +146,14 @@ async function dispatch(store: Store, uid: string, banks: GameBanks, a: GameActi
       return kudosSend(store, uid, a.realName, a.msg);
     case "refreshTop":
       return { ok: true };
+    case "pulmat":
+      return pulmaList(store, uid, banks.pulmat || []);
+    case "pulmaGuess":
+      return pulmaGuess(store, uid, banks.pulmat || [], str(a.id), String(a.answer ?? "").slice(0, 80));
+    case "pulmaHint":
+      return pulmaHint(store, uid, banks.pulmat || [], str(a.id));
+    case "pulmaSkip":
+      return pulmaSkip(store, uid, banks.pulmat || [], str(a.id));
     default:
       throw new GameError("Tuntematon toiminto");
   }

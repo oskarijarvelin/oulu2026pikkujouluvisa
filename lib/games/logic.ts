@@ -13,6 +13,7 @@
 
 import { GameError, SCORES_LOCK_AT, type Store } from "./base";
 import { feedEntry, nickOf, refreshTop10, scoreMultiplier } from "./names";
+import type { Puzzle } from "./pulmat";
 export { GameError, SCORES_LOCK_AT, type Store } from "./base";
 
 export interface BankQuestion {
@@ -24,6 +25,8 @@ export interface BankQuestion {
 export interface GameBanks {
   soolo: BankQuestion[];
   haaste: BankQuestion[];
+  /** Joulupulmat (ks. pulmat.ts) */
+  pulmat?: Puzzle[];
 }
 
 export type RoomMode = "haaste" | "soolo";

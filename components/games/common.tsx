@@ -186,7 +186,7 @@ export function EventBanner({ db, big }: { db: Backend | null; big?: boolean }) 
     >
       {ev.type === "tupla" ? "⚡ TUPLAPISTEET" : "🕊️ JOULURAUHA"} {fmtMs(ev.remaining)}
       <div className={cn("font-semibold opacity-80", big ? "text-2xl" : "text-sm")}>
-        {ev.type === "tupla" ? "Soolovisa, kaksintaistelut, tontut ja tehtävät tuplana!" : "Ei tökkäyksiä eikä vetoja"}
+        {ev.type === "tupla" ? "Soolo, kaksintaistelut, tontut, tehtävät ja pulmat tuplana!" : "Ei tökkäyksiä eikä vetoja"}
       </div>
     </div>
   );

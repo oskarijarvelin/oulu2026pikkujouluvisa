@@ -130,6 +130,11 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
       }
+    },
+    "pulmat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
