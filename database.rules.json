@@ -1,0 +1,92 @@
+{
+  "rules": {
+    "quizzes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      "$playerKey": {
+        ".write": "auth != null"
+      }
+    },
+    "config": {
+      ".read": false,
+      ".write": false
+    },
+    "hosts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "root.child('config/hostKey').exists() && newData.val() === root.child('config/hostKey').val()"
+      }
+    },
+    "private": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24"
+      }
+    },
+    "show": {
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "state": {
+        ".read": "auth != null"
+      },
+      "question": {
+        ".read": "auth != null"
+      },
+      "reveal": {
+        ".read": "auth != null"
+      },
+      "scores": {
+        ".read": "auth != null"
+      },
+      "driver": {
+        ".read": "auth != null"
+      },
+      "control": {
+        ".read": "auth != null"
+      },
+      "answers": {
+        ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+        "$qid": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('show/state/phase').val() === 'question' && root.child('show/state/qid').val() === $qid && now <= root.child('show/state/startedAt').val() + root.child('show/state/durationMs').val() + 1500",
+            ".validate": "newData.hasChildren(['v', 'at']) && newData.child('at').val() === now"
+          }
+        }
+      }
+    },
+    "scores": {
+      ".read": "auth != null",
+      "$uid": {
+        "show": {
+          ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+        }
+      }
+    },
+    "rooms": {
+      ".read": "auth != null"
+    },
+    "soloRoom": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "history": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "feed": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    }
+  }
+}

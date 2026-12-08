@@ -16,3 +16,20 @@ body,
     --background-end-rgb: 0, 0, 0;
   }
 } */
+
+/* Show-peli */
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10px, 0); }
+  100% { transform: translate3d(var(--drift, 0), 110vh, 0); }
+}
+.snowflake {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.show-bg {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(69, 66, 217, 0.45), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(20, 80, 46, 0.55), transparent 55%),
+    #001836;
+}
