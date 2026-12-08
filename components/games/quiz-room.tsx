@@ -8,13 +8,14 @@ import { COLORS, SHAPES } from "@/lib/show/types";
 import { gameAction } from "@/lib/games/client";
 import { HAASTE_COUNTED, HAASTE_MAX_PLAYERS, WIN_BONUS, type RoomPublic } from "@/lib/games/logic";
 import { cn } from "@/lib/utils";
-import { Spinner } from "./common";
+import { JailScreen, Spinner, useMyTimeout } from "./common";
 
 export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew?: () => void }) {
   const room = useValue<RoomPublic>(db, `rooms/${code}`);
   const now = useNow(db, 150);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ i: number; c: number } | null>(null);
+  const jail = useMyTimeout(db);
 
   const act = async (a: Parameters<typeof gameAction>[1]) => {
     setError(null);
@@ -164,6 +165,14 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
   }
 
   if (!me) return <div className="flex flex-1 items-center justify-center text-xl">Peli on jo käynnissä ilman sinua.</div>;
+
+  if (jail)
+    return (
+      <div className="flex flex-1 flex-col">
+        <JailScreen remaining={jail.remaining} by={jail.by} />
+        <p className="pb-4 text-center text-sm opacity-70">Peli jatkuu ilman sinua. Saat pisteet vain vastaamistasi kysymyksistä.</p>
+      </div>
+    );
 
   // ---------- Käynnissä ----------
   const header = (

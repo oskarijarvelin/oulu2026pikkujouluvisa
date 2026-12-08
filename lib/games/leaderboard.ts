@@ -4,6 +4,7 @@ export const GAMES: { key: string; label: string; short: string }[] = [
   { key: "show", label: "Show-peli", short: "Show" },
   { key: "soolo", label: "Soolovisa", short: "Soolo" },
   { key: "haaste", label: "Kaksintaistelut", short: "Haaste" },
+  { key: "tori", label: "Tori (kaupat ja vedot)", short: "Tori" },
 ];
 
 export interface Row {
@@ -16,10 +17,12 @@ export interface Row {
 
 export function buildRows(
   players: Record<string, Player> | null | undefined,
-  scores: Record<string, Record<string, number>> | null | undefined
+  scores: Record<string, Record<string, number>> | null | undefined,
+  kauppa?: Record<string, number> | null
 ): Row[] {
   const rows: Row[] = Object.entries(players || {}).map(([uid, p]) => {
-    const per = (scores && scores[uid]) || {};
+    const per = { ...((scores && scores[uid]) || {}) };
+    if (kauppa?.[uid]) per.tori = kauppa[uid];
     const total = Object.values(per).reduce((s, v) => s + (typeof v === "number" ? v : 0), 0);
     return { uid, name: p.name, per, total, rank: 0 };
   });

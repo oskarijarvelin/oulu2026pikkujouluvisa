@@ -1,6 +1,7 @@
 "use client";
 import type { Backend } from "@/lib/show/backend";
-import { GameAction, GameBanks, GameError, runAction, Store } from "./logic";
+import { GameBanks, GameError, Store } from "./logic";
+import { runAction, type GameAction } from "./actions";
 
 let localBanks: Promise<GameBanks> | null = null;
 

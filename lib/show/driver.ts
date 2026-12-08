@@ -13,6 +13,7 @@ import type {
   ShowState,
 } from "./types";
 import { scoreQuestion, shuffleIndexes } from "./scoring";
+import { TIMEOUT_MS } from "@/lib/games/market";
 
 export interface FlatQuestion {
   roundIndex: number;
@@ -215,10 +216,17 @@ export class ShowDriver {
     const fq = this.flat[s.index];
     if (!fq || !s.qid) return;
     const def = fq.def;
-    const [answers, current] = await Promise.all([
+    const [rawAnswers, current, timeouts] = await Promise.all([
       this.db.get(`show/answers/${s.qid}`) as Promise<Record<string, Answer> | null>,
       this.db.get("private/current"),
+      this.db.get("market/timeouts") as Promise<Record<string, { until: number }> | null>,
     ]);
+    // Jäähyllä annetut vastaukset eivät kelpaa (säännöt estävät ne myös tuotannossa)
+    const answers: Record<string, Answer> = {};
+    Object.entries(rawAnswers || {}).forEach(([uid, a]) => {
+      const t = timeouts?.[uid];
+      if (!(t && t.until - TIMEOUT_MS <= a.at && a.at < t.until)) answers[uid] = a;
+    });
     const players = this.getPlayers() || {};
     const names: Record<string, string> = {};
     Object.entries(players).forEach(([uid, p]) => (names[uid] = p.name));

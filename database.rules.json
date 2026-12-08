@@ -57,7 +57,7 @@
         "$qid": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('show/state/phase').val() === 'question' && root.child('show/state/qid').val() === $qid && now <= root.child('show/state/startedAt').val() + root.child('show/state/durationMs').val() + 1500",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('show/state/phase').val() === 'question' && root.child('show/state/qid').val() === $qid && now <= root.child('show/state/startedAt').val() + root.child('show/state/durationMs').val() + 1500 && !(root.child('market/timeouts').child(auth.uid).child('until').val() > now)",
             ".validate": "newData.hasChildren(['v', 'at']) && newData.child('at').val() === now"
           }
         }
@@ -85,6 +85,13 @@
       }
     },
     "feed": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "market": {
+      ".read": "auth != null"
+    },
+    "marketConfig": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
     }

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { adminStore, verifyUid } from "@/lib/games/admin";
 import { BANKS } from "@/lib/games/content";
-import { GameError, runAction } from "@/lib/games/logic";
+import { GameError } from "@/lib/games/logic";
+import { runAction } from "@/lib/games/actions";
 
 export const dynamic = "force-dynamic";
 

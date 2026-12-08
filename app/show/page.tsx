@@ -48,6 +48,7 @@ export default function ShowPage() {
     host.isHost && state?.qid ? `show/answers/${state.qid}` : null
   );
   const now = useNow(db, 100);
+  const feed = useValue<Record<string, { at: number; text: string }>>(db, "feed");
 
   const isDriver = !!db && host.isHost && driverUid === db.uid;
   const answeredCount = answers ? Object.keys(answers).length : 0;
@@ -354,6 +355,7 @@ export default function ShowPage() {
           joinUrl={joinUrl}
         />
       )}
+      {started && <FeedToasts feed={feed} sound={isDriver} />}
       {toast && (
         <div className="fixed left-1/2 top-6 z-50 -translate-x-1/2 rounded-xl bg-puolukka px-6 py-3 text-xl font-bold">
           {toast}
@@ -806,5 +808,46 @@ function Btn({ children, onClick, primary }: { children: React.ReactNode; onClic
     >
       {children}
     </button>
+  );
+}
+
+/** Torin tapahtumat (tökkäykset, kaupat, vedot) ponnahtavat isolle näytölle. */
+function FeedToasts({ feed, sound }: { feed: Record<string, { at: number; text: string }> | null | undefined; sound: boolean }) {
+  const seen = useRef<Set<string> | null>(null);
+  const [items, setItems] = useState<{ id: string; text: string }[]>([]);
+  useEffect(() => {
+    if (feed === undefined) return;
+    const keys = Object.keys(feed || {});
+    if (!seen.current) {
+      seen.current = new Set(keys); // ei näytetä vanhoja
+      return;
+    }
+    const fresh = keys.filter((k) => !seen.current!.has(k));
+    fresh.forEach((k) => seen.current!.add(k));
+    const show = fresh.map((k) => ({ id: k, text: feed![k].text })).filter((x) => !x.text.startsWith("📺"));
+    if (!show.length) return;
+    if (sound) show.some((x) => x.text.startsWith("🫵")) ? sfx.timeUp() : sfx.pop();
+    setItems((cur) => [...cur, ...show].slice(-3));
+    show.forEach((x) => setTimeout(() => setItems((cur) => cur.filter((c) => c.id !== x.id)), 7000));
+  }, [feed, sound]);
+  return (
+    <div className="pointer-events-none fixed right-6 top-6 z-40 flex w-[34vw] flex-col gap-3">
+      <AnimatePresence>
+        {items.map((x) => (
+          <motion.div
+            key={x.id}
+            initial={{ opacity: 0, x: 80, scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 80 }}
+            className={cn(
+              "rounded-2xl px-6 py-4 text-2xl font-semibold shadow-2xl",
+              x.text.startsWith("🫵") ? "bg-puolukka" : "bg-perameri"
+            )}
+          >
+            {x.text}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
   );
 }

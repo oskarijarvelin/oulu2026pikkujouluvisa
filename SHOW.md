@@ -6,6 +6,7 @@
 | `/show`, `/pelaa`, `/juonto` | Show-peli (alla) |
 | `/soolo` | Soolovisa: 10 kysymystä, yksi yritys, enintään 10 000 p |
 | `/haaste` | Kaksintaistelu 2–4 pelaajalle huonekoodilla: 7 kysymystä, voittajalle +500 p, tulostauluun lasketaan 3 parasta |
+| `/tori` | Tori: tökkäykset, pistekauppa ja vedot (alla) |
 | `/tulokset` | Reaaliaikainen tulostaulu. Isolla näytöllä mukana QR-koodi ja tapahtumavirta |
 
 Soolovisan ja kaksintaistelujen kysymykset ovat tiedostossa `content/games.json`. Ne päätyvät vain palvelimelle: rajapinta `/api/game` tarkistaa vastaukset ja kirjoittaa pisteet, joten selaimesta ei voi huijata.
@@ -16,6 +17,16 @@ Pisteet lukitaan ajan `NEXT_PUBLIC_SCORES_LOCK_AT` jälkeen (oletus ma 14.12. kl
 1. Firebase Console → Project settings → Service accounts → **Generate new private key**.
 2. Lisää JSON ympäristömuuttujaksi `FIREBASE_SERVICE_ACCOUNT` Verceliin (Settings → Environment Variables) ja paikallisesti tiedostoon `.env.local`. Arvo voi olla yhdellä rivillä tai base64-koodattuna.
 3. Tee Vercelissä uusi julkaisu, jotta muuttuja tulee käyttöön.
+
+## Tori: tökkäykset, kauppa ja vedot
+
+- **Tökkäys:** jokaisella on alussa 3 tökkäystä. Tökkäys lähettää valitun pelaajan 15 minuutin jäähylle. Jäähyllä ei voi vastata show-peliin (sääntö ja juontokone hylkäävät vastaukset), luoda huonetta tai liittyä huoneeseen, vastata kesken olevassa pelissä eikä käydä kauppaa. Jäähyn jälkeen pelaaja on 15 min suojassa uudelta tökkäykseltä. Itseään ei voi tökätä.
+- **Kauppa:** tarjous on muotoa ”annan X p + Y tökkäystä, pyydän Z p + W tökkäystä”, ja se osoitetaan yhdelle pelaajalle tai kaikille. Molemmilla puolilla on oltava jotain, joten lahjoituksia ei voi tehdä. Yhdellä puolella voi olla enintään 2000 p ja 3 tökkäystä. Tökkäyksiä voi siis myydä pisteillä, vaihtaa ja ostaa.
+- **Vedot:** kolikko tai kivi-sakset-paperi, panos 50–500 p. Voittaja vie häviäjän panoksen, ja kivi-sakset-paperin tasapelistä kumpikaan ei maksa. Haastajan valinta pysyy salassa, kunnes haaste otetaan vastaan.
+- Avoimia tarjouksia ja vetoja voi olla kerrallaan enintään 3. Pisteiden siirrot näkyvät tulostaulussa omana Tori-sarakkeenaan. Kauppaa tai vetoa ei voi tehdä, jos saldo ei riitä.
+- Tökkäykset näkyvät tapahtumavirrassa ja show-näytön kulmassa.
+- Juontaja voi tauottaa tökkäykset painikkeella `/juonto`-sivulla, esimerkiksi show-pelin ajaksi.
+- Kaupat ja vedot lukittuvat samaan aikaan kuin pisteet.
 
 # Show-peli: yhteinen peli isolla näytöllä
 

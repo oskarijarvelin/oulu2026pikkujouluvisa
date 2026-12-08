@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
-import { useBackend, useValue } from "@/lib/show/hooks";
+import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import type { Player } from "@/lib/show/types";
 
 export function Screen({ children, back }: { children: React.ReactNode; back?: boolean }) {
@@ -93,5 +93,30 @@ function JoinForm({ db }: { db: Backend }) {
         </button>
       </form>
     </Screen>
+  );
+}
+
+/** Oma jäähy: palauttaa jäljellä olevan ajan ja tökkääjän nimen, tai null. */
+export function useMyTimeout(db: Backend | null) {
+  const t = useValue<{ until: number; by: string }>(db, db ? `market/timeouts/${db.uid}` : null);
+  const by = useValue<Player>(db, t?.by ? `players/${t.by}` : null);
+  const now = useNow(db, 1000);
+  if (!t || t.until <= now) return null;
+  return { remaining: t.until - now, by: by?.name || "joku" };
+}
+
+export function fmtMs(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function JailScreen({ remaining, by }: { remaining: number; by: string }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+      <div className="text-7xl">🥶</div>
+      <div className="text-3xl font-black">Olet jäähyllä!</div>
+      <div className="text-6xl font-black tabular-nums text-hilla">{fmtMs(remaining)}</div>
+      <div className="opacity-80">Tökkääjä: {by}. Et voi pelata etkä käydä kauppaa ennen kuin jäähy päättyy.</div>
+    </div>
   );
 }

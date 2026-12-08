@@ -74,6 +74,16 @@ export const SCORES_LOCK_AT = Date.parse(
 
 export class GameError extends Error {}
 
+/**
+ * Transaktio olemassa olevaan arvoon. firebase-admin kutsuu fn:ää usein ensin arvolla null
+ * (tyhjä välimuisti); silloin palautetaan null, jolloin palvelin hylkää arvauksen ja kutsuu
+ * uudelleen oikealla arvolla. undefined fn:stä = peru.
+ */
+export async function txExisting(store: Store, path: string, fn: (cur: any) => any) {
+  const res = await store.transaction(path, (cur) => (cur === null ? null : fn(cur)));
+  return { committed: res.committed && res.value !== null, value: res.value };
+}
+
 function pickIndexes(n: number, k: number) {
   const a = Array.from({ length: n }, (_, i) => i);
   for (let i = a.length - 1; i > 0; i--) {
@@ -89,6 +99,13 @@ function points(mode: RoomMode, ms: number) {
   return Math.round(max * (1 - r / 2));
 }
 
+/** Jäähyllä oleva pelaaja ei voi pelata (ks. lib/games/market.ts) */
+async function assertNotTimedOut(store: Store, uid: string) {
+  const t = await store.get(`market/timeouts/${uid}`);
+  const now = store.now();
+  if (t && t.until > now) throw new GameError(`Olet jäähyllä vielä ${Math.ceil((t.until - now) / 60000)} min`);
+}
+
 async function playerName(store: Store, uid: string): Promise<string> {
   const p = await store.get(`players/${uid}`);
   if (!p?.name) throw new GameError("Liity ensin peliin nimelläsi");
@@ -98,6 +115,7 @@ async function playerName(store: Store, uid: string): Promise<string> {
 export async function createRoom(store: Store, uid: string, mode: RoomMode, banks: GameBanks) {
   const name = await playerName(store, uid);
   if (store.now() > SCORES_LOCK_AT) throw new GameError("Pistekisa on päättynyt");
+  await assertNotTimedOut(store, uid);
   if (mode === "soolo") {
     const done = await store.get(`scores/${uid}/soolo`);
     if (done !== null && done !== undefined) throw new GameError("Olet jo pelannut soolovisan");
@@ -147,6 +165,7 @@ export async function createRoom(store: Store, uid: string, mode: RoomMode, bank
 
 export async function joinRoom(store: Store, uid: string, code: string) {
   const name = await playerName(store, uid);
+  await assertNotTimedOut(store, uid);
   const room: RoomPublic | null = await store.get(`rooms/${code}`);
   if (!room || room.mode !== "haaste") throw new GameError("Huonetta ei löydy");
   if (room.players?.[uid]) return { code };
@@ -176,7 +195,7 @@ export async function startRoom(store: Store, uid: string, code: string) {
   if (room.mode === "haaste" && Object.keys(room.players || {}).length < 2)
     throw new GameError("Kaksintaisteluun tarvitaan vähintään kaksi pelaajaa");
   const now = store.now();
-  const res = await store.transaction(`roomsPrivate/${code}/state`, (s) =>
+  const res = await txExisting(store, `roomsPrivate/${code}/state`, (s) =>
     s && s.phase === "lobby" ? { i: 0, phase: "countdown", start: now, end: now + COUNTDOWN_MS, rev: (s.rev || 0) + 1 } : undefined
   );
   if (!res.committed) return { ok: true };
@@ -190,6 +209,7 @@ export async function answer(store: Store, uid: string, code: string, i: number,
     store.get(`roomsPrivate/${code}/state`),
   ]);
   if (!room?.players?.[uid]) throw new GameError("Et ole tässä pelissä");
+  await assertNotTimedOut(store, uid);
   const now = store.now();
   if (!state || state.phase !== "question" || state.i !== i || now > state.end + 800)
     throw new GameError("Aika loppui");
@@ -235,7 +255,7 @@ async function advance(store: Store, code: string, force: boolean): Promise<bool
   else next = { i: s.i, phase: "done", start: now, end: now };
   next.rev = (s.rev || 0) + 1;
 
-  const res = await store.transaction(`roomsPrivate/${code}/state`, (cur) =>
+  const res = await txExisting(store, `roomsPrivate/${code}/state`, (cur) =>
     cur && cur.rev === s.rev ? next : undefined
   );
   if (!res.committed) return false;
@@ -345,33 +365,4 @@ async function finalize(store: Store, room: RoomPublic): Promise<Record<string, 
     };
   }
   return updates;
-}
-
-export type GameAction =
-  | { action: "create"; mode: RoomMode }
-  | { action: "join"; code: string }
-  | { action: "leave"; code: string }
-  | { action: "start"; code: string }
-  | { action: "answer"; code: string; i: number; choice: number }
-  | { action: "tick"; code: string };
-
-export async function runAction(store: Store, uid: string, banks: GameBanks, a: GameAction): Promise<any> {
-  const code = "code" in a ? String(a.code || "").replace(/\D/g, "").slice(0, 4) : "";
-  switch (a.action) {
-    case "create":
-      if (a.mode !== "haaste" && a.mode !== "soolo") throw new GameError("Tuntematon peli");
-      return createRoom(store, uid, a.mode, banks);
-    case "join":
-      return joinRoom(store, uid, code);
-    case "leave":
-      return leaveRoom(store, uid, code);
-    case "start":
-      return startRoom(store, uid, code);
-    case "answer":
-      return answer(store, uid, code, Number(a.i), Number(a.choice));
-    case "tick":
-      return tick(store, code);
-    default:
-      throw new GameError("Tuntematon toiminto");
-  }
 }

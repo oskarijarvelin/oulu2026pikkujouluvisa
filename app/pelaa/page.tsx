@@ -5,6 +5,7 @@ import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import type { Answer, Player, PlayerScore, PublicQuestion, Reveal, ShowState } from "@/lib/show/types";
 import { COLORS, SHAPES } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
+import { JailScreen, useMyTimeout } from "@/components/games/common";
 
 export default function PelaaPage() {
   const { db, error } = useBackend();
@@ -15,6 +16,7 @@ export default function PelaaPage() {
   const myScore = useValue<PlayerScore>(db, db ? `show/scores/${db.uid}` : null);
   const myAnswer = useValue<Answer>(db, db && state?.qid ? `show/answers/${state.qid}/${db.uid}` : null);
   const now = useNow(db, 250);
+  const jail = useMyTimeout(db);
 
   if (error) return <Shell>Yhteysvirhe: {error}</Shell>;
   if (!db || me === undefined) return <Shell><Spinner /></Shell>;
@@ -47,13 +49,14 @@ export default function PelaaPage() {
             exit={{ opacity: 0 }}
             className="flex flex-1 flex-col"
           >
-            {phase === "lobby" && (
+            {jail && phase !== "final" && <JailScreen remaining={jail.remaining} by={jail.by} />}
+            {!jail && phase === "lobby" && (
               <Message big="Olet mukana! 🎄" small="Peli alkaa pian. Katso isoa näyttöä." />
             )}
-            {phase === "round" && <Message big={state?.roundTitle || ""} small={state?.roundSubtitle || "Valmistaudu!"} />}
-            {live && myAnswer && <Message big="Vastaus lähetetty ✔︎" small="Odotetaan muita…" />}
-            {live && myAnswer === null && remaining <= 0 && <Message big="Aika loppui ⏰" small="" />}
-            {live && myAnswer === null && remaining > 0 && (
+            {!jail && phase === "round" && <Message big={state?.roundTitle || ""} small={state?.roundSubtitle || "Valmistaudu!"} />}
+            {!jail && live && myAnswer && <Message big="Vastaus lähetetty ✔︎" small="Odotetaan muita…" />}
+            {!jail && live && myAnswer === null && remaining <= 0 && <Message big="Aika loppui ⏰" small="" />}
+            {!jail && live && myAnswer === null && remaining > 0 && (
               <AnswerInput
                 q={question!}
                 remaining={remaining}
@@ -62,8 +65,8 @@ export default function PelaaPage() {
                 }
               />
             )}
-            {phase === "reveal" && <MyResult score={myScore} reveal={reveal} qid={state?.qid} />}
-            {phase === "scoreboard" && myScore && (
+            {!jail && phase === "reveal" && <MyResult score={myScore} reveal={reveal} qid={state?.qid} />}
+            {!jail && phase === "scoreboard" && myScore && (
               <Message big={`${myScore.rank}. sija`} small={`${myScore.total} pistettä. Katso tilanne isolta näytöltä!`} />
             )}
             {phase === "final" && (

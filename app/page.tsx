@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { JoinGate, Screen } from "@/components/games/common";
+import { JoinGate, Screen, fmtMs, useMyTimeout } from "@/components/games/common";
+import { pokesOf, type Market } from "@/lib/games/market";
 import { useValue } from "@/lib/show/hooks";
 import { buildRows, fmt } from "@/lib/games/leaderboard";
 import type { Player, ShowState } from "@/lib/show/types";
@@ -18,8 +19,10 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
   const players = useValue<Record<string, Player>>(db, "players");
   const scores = useValue<Record<string, Record<string, number>>>(db, "scores");
   const show = useValue<ShowState>(db, "show/state");
+  const market = useValue<Market>(db, "market");
+  const jail = useMyTimeout(db);
   const [code, setCode] = useState("");
-  const rows = buildRows(players, scores);
+  const rows = buildRows(players, scores, market?.kauppa);
   const mine = rows.find((r) => r.uid === db.uid);
   const showLive = show && show.phase !== "lobby" && show.phase !== "final";
   const soolo = mine?.per.soolo;
@@ -30,6 +33,12 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
       <div className="mb-1 text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026 · Pikkujouluvisa</div>
       <h1 className="mb-4 text-3xl font-black">Hei {me.name}! 🎄</h1>
 
+      {jail && (
+        <div className="mb-4 rounded-3xl bg-sky-900/80 p-4 text-center">
+          <div className="text-2xl font-black">🥶 Jäähyllä {fmtMs(jail.remaining)}</div>
+          <div className="text-sm opacity-80">Tökkääjä: {jail.by}</div>
+        </div>
+      )}
       <Link href="/tulokset" className="mb-5 flex items-center justify-between rounded-3xl bg-white/10 p-5">
         <div>
           <div className="text-sm opacity-70">Kokonaispisteesi</div>
@@ -89,6 +98,13 @@ function Hub({ db, me }: { db: Backend; me: Player }) {
             </form>
           </div>
         </div>
+
+        <Link href="/tori" className="rounded-3xl bg-kanerva p-5">
+          <div className="text-2xl font-black">🛒 Tori</div>
+          <div className="opacity-90">
+            Tökkää kilpailija jäähylle, käy kauppaa ja lyö vetoa. Tökkäyksiä: {"🫵".repeat(pokesOf(market, db.uid)) || "0"}
+          </div>
+        </Link>
 
         <Link href="/tulokset" className="rounded-3xl bg-white/10 p-5">
           <div className="text-2xl font-black">🏆 Tulostaulu</div>
