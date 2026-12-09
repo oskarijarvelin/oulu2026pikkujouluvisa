@@ -26,7 +26,7 @@ import {
   stopMusic,
   unlockAudio,
 } from "@/lib/show/sound";
-import { CountdownRing, Leaderboard, OptionBadge, Qr, Snow } from "@/components/show/ui";
+import { Confetti, CountdownRing, CountUp, Leaderboard, OptionBadge, Qr, Snow } from "@/components/show/ui";
 import { EventBanner, feedText, useNames, type FeedItem, type NameOf } from "@/components/games/common";
 import { handleOf, type Profile } from "@/lib/games/names";
 import { cn } from "@/lib/utils";
@@ -148,9 +148,8 @@ export default function ShowPage() {
         sfx.drumroll(1.2);
         break;
       case "final":
+        // Finaalin äänet ajoittaa Final-näkymä itse julkistusten tahdissa
         stopMusic();
-        sfx.drumroll(2.5);
-        setTimeout(() => sfx.fanfare(), 2500);
         break;
     }
   }, [started, isDriver, state, question, playQuestionAudio]);
@@ -331,14 +330,9 @@ export default function ShowPage() {
           )}
           {phase === "reveal" && question && reveal && <RevealView q={question} r={reveal} />}
           {phase === "scoreboard" && (
-            <div className="flex flex-1 flex-col items-center">
-              <h2 className="mb-8 text-5xl font-bold">Tilanne {state?.roundTitle ? `${state.roundTitle} -kierroksen jälkeen` : ""}</h2>
-              <div className="w-full max-w-4xl">
-                <Leaderboard scores={scores} limit={10} />
-              </div>
-            </div>
+            <Scoreboard scores={scores} roundTitle={state?.roundTitle} sound={isDriver} />
           )}
-          {phase === "final" && <Final scores={scores} />}
+          {phase === "final" && <Final scores={scores} sound={isDriver} />}
         </motion.main>
       </AnimatePresence>
 
@@ -679,43 +673,189 @@ function RevealView({ q, r }: { q: PublicQuestion; r: Reveal }) {
   );
 }
 
-function Final({ scores }: { scores: Record<string, PlayerScore> | null | undefined }) {
-  const sorted = Object.values(scores || {}).sort((a, b) => b.total - a.total);
-  const [stage, setStage] = useState(0);
+/** Välitilanne: rivit järjestyvät uudelleen ja perään nostetaan kärkikahinan tarinat */
+function Scoreboard({ scores, roundTitle, sound }: { scores: Record<string, PlayerScore> | null | undefined; roundTitle?: string; sound: boolean }) {
+  const stories = useMemo(() => storylines(scores), [scores]);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    const ts = [setTimeout(() => setStage(1), 2600), setTimeout(() => setStage(2), 3400), setTimeout(() => setStage(3), 4200)];
+    setShown(0);
+    const ts = stories.map((_, i) =>
+      setTimeout(() => {
+        setShown(i + 1);
+        if (sound) (i === 0 && stories[0].big ? sfx.reveal : sfx.pop)();
+      }, 3000 + i * 1100)
+    );
     return () => ts.forEach(clearTimeout);
-  }, []);
-  const podium = [
-    { p: sorted[1], h: "45vh", place: 2, show: stage >= 2, color: "#D4D1C6" },
-    { p: sorted[0], h: "60vh", place: 1, show: stage >= 3, color: "#F06721" },
-    { p: sorted[2], h: "35vh", place: 3, show: stage >= 1, color: "#C882A0" },
-  ];
+  }, [stories, sound]);
   return (
     <div className="flex flex-1 flex-col items-center">
-      <h1 className="mb-6 text-6xl font-black">Show-pelin voittajat</h1>
+      <motion.h2
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 160, damping: 14 }}
+        className="mb-6 text-center text-5xl font-black"
+      >
+        Tilanne{roundTitle ? ` ${roundTitle} -kierroksen jälkeen` : ""}
+      </motion.h2>
+      <div className="flex w-full max-w-6xl flex-1 items-start gap-8">
+        <div className="min-w-0 flex-1">
+          <Leaderboard scores={scores} limit={10} />
+        </div>
+        <div className="flex w-[30%] shrink-0 flex-col gap-4">
+          <AnimatePresence>
+            {stories.slice(0, shown).map((st) => (
+              <motion.div
+                key={st.key}
+                initial={{ x: 120, opacity: 0, rotate: 4 }}
+                animate={{ x: 0, opacity: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 160, damping: 15 }}
+                className={cn("rounded-3xl p-5 shadow-2xl", st.big ? "bg-hilla" : "bg-white/15 backdrop-blur")}
+              >
+                <div className="text-sm font-bold uppercase tracking-[0.2em] opacity-80">{st.kicker}</div>
+                <div className="mt-1 text-3xl font-black leading-tight">{st.title}</div>
+                {st.sub && <div className="mt-1 text-xl opacity-85">{st.sub}</div>}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Story = { key: string; kicker: string; title: string; sub?: string; big?: boolean };
+
+/** Poimii pistetilanteesta kiinnostavimmat käänteet */
+function storylines(scores: Record<string, PlayerScore> | null | undefined): Story[] {
+  const rows = Object.entries(scores || {}).map(([uid, r]) => ({ uid, ...r }));
+  if (rows.length < 2) return [];
+  const now = rows.slice().sort((a, b) => b.total - a.total);
+  const before = rows.slice().sort((a, b) => b.prevTotal - a.prevTotal);
+  const out: Story[] = [];
+  const leader = now[0];
+  if (before[0].prevTotal > 0 && before[0].uid !== leader.uid && leader.total > now[1].total)
+    out.push({ key: "lead", kicker: "Uusi kärki!", title: `👑 ${leader.name}`, sub: `ohitti pelaajan ${before[0].name}`, big: true });
+  const gap = leader.total - now[1].total;
+  if (gap <= 400)
+    out.push({
+      key: "gap",
+      kicker: "Kärkikahina",
+      title: gap === 0 ? "Tasapisteet kärjessä!" : `Ero vain ${gap.toLocaleString("fi-FI")} p`,
+      sub: `${leader.name} vs. ${now[1].name}`,
+      big: !out.length,
+    });
+  else if (leader.total > 0) out.push({ key: "lead2", kicker: "Kärjessä", title: leader.name, sub: `etumatkaa ${gap.toLocaleString("fi-FI")} p` });
+  const climber = rows.filter((r) => r.prevRank && r.prevRank - r.rank >= 2).sort((a, b) => b.prevRank - b.rank - (a.prevRank - a.rank))[0];
+  if (climber) out.push({ key: "climb", kicker: "Päivän kiipijä", title: `▲${climber.prevRank - climber.rank} ${climber.name}`, sub: `nyt sijalla ${climber.rank}` });
+  const hot = rows.filter((r) => r.streak >= 3).sort((a, b) => b.streak - a.streak)[0];
+  if (hot) out.push({ key: "hot", kicker: "Liekeissä", title: `🔥 ${hot.name}`, sub: `${hot.streak} oikein putkeen` });
+  return out.slice(0, 3);
+}
+
+/** Finaali: sijat 10–4 vauhdilla, sitten 3., 2. ja rumpujen jälkeen voittaja */
+function Final({ scores, sound }: { scores: Record<string, PlayerScore> | null | undefined; sound: boolean }) {
+  const sorted = Object.values(scores || {}).sort((a, b) => b.total - a.total);
+  const rest = sorted.slice(3, 10).reverse(); // 10. → 4.
+  const T_REST = 900;
+  const T3 = T_REST + rest.length * 450 + 1200;
+  const T2 = T3 + 2600;
+  const T1 = T2 + 4200;
+  const [stage, setStage] = useState(0);
+  const [restShown, setRestShown] = useState(0);
+  useEffect(() => {
+    const ts: ReturnType<typeof setTimeout>[] = [];
+    rest.forEach((_, i) => ts.push(setTimeout(() => { setRestShown(i + 1); if (sound) sfx.pop(); }, T_REST + i * 450)));
+    ts.push(setTimeout(() => { setStage(1); if (sound) sfx.reveal(); }, T3));
+    ts.push(setTimeout(() => { setStage(2); if (sound) sfx.reveal(); }, T2));
+    ts.push(setTimeout(() => { setStage(3); if (sound) sfx.drumroll(3); }, T2 + 1200));
+    ts.push(setTimeout(() => { setStage(4); if (sound) sfx.fanfare(); }, T1));
+    return () => ts.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sound]);
+
+  const podium = [
+    { p: sorted[1], h: "30vh", place: 2, show: stage >= 2, color: "#D4D1C6" },
+    { p: sorted[0], h: "38vh", place: 1, show: stage >= 4, color: "#F06721" },
+    { p: sorted[2], h: "22vh", place: 3, show: stage >= 1, color: "#C882A0" },
+  ];
+  const heading = stage >= 4 ? "Show-pelin voittaja!" : stage === 3 ? "Ja voittaja on…" : stage >= 1 ? "Mitalisijat" : "Show-pelin lopputulokset";
+  return (
+    <div className="relative flex flex-1 flex-col items-center">
+      {stage >= 4 && <Confetti count={160} />}
+      <AnimatePresence mode="wait">
+        <motion.h1
+          key={heading}
+          initial={{ y: -30, opacity: 0, scale: 0.9 }}
+          animate={{ y: 0, opacity: 1, scale: stage === 3 ? [1, 1.06, 1] : 1 }}
+          exit={{ y: 30, opacity: 0 }}
+          transition={stage === 3 ? { scale: { repeat: Infinity, duration: 0.6 } } : { type: "spring", stiffness: 160, damping: 14 }}
+          className="mb-4 text-center text-6xl font-black"
+        >
+          {heading}
+        </motion.h1>
+      </AnimatePresence>
+
+      {/* Sijat 4–10 */}
+      <div className="flex min-h-[4.5rem] flex-wrap justify-center gap-3">
+        {rest.slice(0, restShown).map((p, i) => (
+          <motion.div
+            key={p.name + i}
+            initial={{ y: 30, opacity: 0, scale: 0.8 }}
+            animate={{ y: 0, opacity: stage >= 1 ? 0.55 : 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 16 }}
+            className="flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-2 text-2xl"
+          >
+            <span className="font-black text-jakala">{3 + rest.length - i}.</span>
+            <span className="font-semibold">{p.name}</span>
+            <span className="tabular-nums opacity-70">{p.total.toLocaleString("fi-FI")}</span>
+          </motion.div>
+        ))}
+      </div>
+
       <div className="mt-auto flex w-full max-w-6xl items-end justify-center gap-6">
         {podium.map(({ p, h, place, show, color }) => (
-          <div key={place} className="flex flex-1 flex-col items-center">
+          <div key={place} className="relative flex flex-1 flex-col items-center">
+            {place === 1 && stage === 3 && (
+              <motion.div
+                className="absolute bottom-0 h-[70vh] w-[120%] rounded-t-full bg-gradient-to-t from-jakala/40 to-transparent blur-2xl"
+                animate={{ opacity: [0.2, 0.7, 0.2] }}
+                transition={{ repeat: Infinity, duration: 0.8 }}
+              />
+            )}
+            {place === 1 && stage >= 4 && (
+              <motion.div
+                className="absolute bottom-0 h-[80vh] w-[140%] rounded-t-full bg-gradient-to-t from-hilla/60 via-jakala/25 to-transparent blur-2xl"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              />
+            )}
             <AnimatePresence>
               {show && p && (
                 <motion.div
-                  initial={{ opacity: 0, y: -40, scale: 0.5 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  initial={{ opacity: 0, y: -80, scale: 0.3 }}
+                  animate={{ opacity: 1, y: 0, scale: place === 1 ? 1.15 : 1 }}
                   transition={{ type: "spring", stiffness: 140, damping: 10 }}
-                  className="mb-4 text-center"
+                  className="relative mb-4 text-center"
                 >
-                  <div className="text-6xl">{["🥇", "🥈", "🥉"][place - 1]}</div>
-                  <div className="text-4xl font-bold">{p.name}</div>
-                  <div className="text-2xl tabular-nums opacity-80">{p.total} p</div>
+                  <motion.div
+                    className={place === 1 ? "text-8xl" : "text-6xl"}
+                    animate={place === 1 ? { rotate: [0, -8, 8, 0] } : undefined}
+                    transition={{ repeat: Infinity, duration: 2, repeatDelay: 0.6 }}
+                  >
+                    {["🥇", "🥈", "🥉"][place - 1]}
+                  </motion.div>
+                  <div className={cn("font-black", place === 1 ? "text-6xl" : "text-4xl")}>{p.name}</div>
+                  <div className="text-3xl font-bold tabular-nums opacity-90">
+                    <CountUp from={0} to={p.total} duration={place === 1 ? 2 : 1.2} /> p
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
             <motion.div
-              initial={{ height: 0 }}
+              initial={{ height: "4vh" }}
               animate={{ height: show ? h : "4vh" }}
-              transition={{ duration: 0.8 }}
-              className="flex w-full items-start justify-center rounded-t-3xl pt-4 text-7xl font-black text-yotaivas"
+              transition={{ type: "spring", stiffness: 60, damping: 14 }}
+              className="relative flex w-full items-start justify-center rounded-t-3xl pt-4 text-7xl font-black text-yotaivas shadow-2xl"
               style={{ background: color }}
             >
               {place}

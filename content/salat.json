@@ -1,0 +1,16 @@
+{
+  "sana": "REVONTULI",
+  "sanaPoints": [300, 200, 100],
+  "sanaLater": 50,
+  "poliisi": {
+    "points": 150,
+    "arvoitukset": [
+      { "q": "Mitä enemmän sitä otat, sitä enemmän jätät jälkeesi. Mikä se on?", "a": ["askel", "askeleet", "askelia", "askeleita"] },
+      { "q": "Mikä kastuu sitä enemmän, mitä enemmän se kuivaa?", "a": ["pyyhe", "pyyheliina", "käsipyyhe"] },
+      { "q": "Mikä kiertää koko maailman, mutta pysyy aina nurkassa?", "a": ["postimerkki", "merkki"] },
+      { "q": "Mikä on aina edessäsi, mutta jota et koskaan näe?", "a": ["tulevaisuus", "huominen"] },
+      { "q": "Mikä nousee, mutta ei koskaan laske?", "a": ["ikä", "ika"] }
+    ]
+  },
+  "glogi": 100
+}

@@ -12,8 +12,10 @@
 //   feed/{id}               – tulostaulun tapahtumavirta
 
 import { GameError, SCORES_LOCK_AT, type Store } from "./base";
-import { feedEntry, nickOf, refreshTop10, scoreMultiplier } from "./names";
+import { feedEntry, nickOf, refreshTop10 } from "./names";
 import type { Puzzle } from "./pulmat";
+import type { SanatBank } from "./sanat";
+import type { SalatBank } from "./chat";
 export { GameError, SCORES_LOCK_AT, type Store } from "./base";
 
 export interface BankQuestion {
@@ -27,6 +29,10 @@ export interface GameBanks {
   haaste: BankQuestion[];
   /** Joulupulmat (ks. pulmat.ts) */
   pulmat?: Puzzle[];
+  /** Sanapaja (ks. sanat.ts) */
+  sanat?: SanatBank;
+  /** Chatin pääsiäismunat (ks. chat.ts) */
+  salat?: SalatBank;
 }
 
 export type RoomMode = "haaste" | "soolo";
@@ -55,15 +61,20 @@ export interface RoomPublic {
   question?: { text: string; options: string[] } | null;
   reveal?: { answer: number; counts: number[] } | null;
   answered?: Record<string, boolean> | null;
-  results?: { uid: string; name: string; score: number; bonus: number; total: number }[] | null;
+  /** practice = pelaajan kuudes tai myöhempi kaksintaistelu, ei vaikuta tulostauluun */
+  results?: { uid: string; name: string; score: number; bonus: number; total: number; practice?: boolean }[] | null;
 }
 
 export const QUESTION_MS = 15000;
 export const REVEAL_MS = 4500;
 export const COUNTDOWN_MS = 3500;
 export const HAASTE_QUESTIONS = 7;
+/** Soolovisaan arvotaan näin monta kysymystä pankista (jokaiselle eri). */
+export const SOOLO_QUESTIONS = 10;
 export const HAASTE_MAX_PLAYERS = 4;
 export const HAASTE_COUNTED = 3; // parhaat N kaksintaistelua lasketaan
+/** Vain näin monta ensimmäistä kaksintaistelua lasketaan (estää jauhamisen ja sovitut uusintapelit) */
+export const HAASTE_SCORED_GAMES = 5;
 export const MAX_Q_POINTS = { haaste: 500, soolo: 1000 } as const;
 export const WIN_BONUS = 500;
 
@@ -87,17 +98,42 @@ function pickIndexes(n: number, k: number) {
   return a.slice(0, k);
 }
 
+/** Lyhyt tunniste kysymykselle (tekstistä), jotta "nähty"-kirjanpito kestää pankin muutokset. */
+export function qKey(q: BankQuestion) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < q.text.length; i++) h = Math.imul(h ^ q.text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
+
+/** Sekoittaa vastausvaihtoehdot, ettei oikean vastauksen paikkaa voi opetella. */
+export function shuffleOptions(q: BankQuestion): BankQuestion {
+  const idx = pickIndexes(q.options.length, q.options.length);
+  return { text: q.text, options: idx.map((k) => q.options[k]), answer: idx.indexOf(q.answer) };
+}
+
+/**
+ * Valitsee k kysymystä suosien niitä, joita mahdollisimman harva pelaajista on nähnyt.
+ * Tasatilanteet arvotaan.
+ */
+export function pickFresh(bank: BankQuestion[], k: number, seen: Record<string, unknown>[]) {
+  const rnd = bank.map(() => Math.random());
+  const order = bank
+    .map((q, i) => ({ i, n: seen.filter((s) => s && s[qKey(q)]).length }))
+    .sort((a, b) => a.n - b.n || rnd[a.i] - rnd[b.i]);
+  return order.slice(0, k).map((o) => bank[o.i]);
+}
+
 function points(mode: RoomMode, ms: number) {
   const max = MAX_Q_POINTS[mode];
   const r = Math.min(Math.max(ms / QUESTION_MS, 0), 1);
   return Math.round(max * (1 - r / 2));
 }
 
-/** Jäähyllä oleva pelaaja ei voi pelata (ks. lib/games/market.ts) */
+/** Saldovapaalla oleva pelaaja ei voi pelata (ks. lib/games/market.ts) */
 async function assertNotTimedOut(store: Store, uid: string) {
   const t = await store.get(`market/timeouts/${uid}`);
   const now = store.now();
-  if (t && t.until > now) throw new GameError(`Olet jäähyllä vielä ${Math.ceil((t.until - now) / 60000)} min`);
+  if (t && t.until > now) throw new GameError(`Olet saldovapaalla vielä ${Math.ceil((t.until - now) / 60000)} min`);
 }
 
 async function playerName(store: Store, uid: string): Promise<string> {
@@ -129,8 +165,9 @@ export async function createRoom(store: Store, uid: string, mode: RoomMode, bank
   if (!code) throw new GameError("Huonetta ei voitu luoda, yritä uudelleen");
 
   const bank = banks[mode];
-  const qCount = mode === "soolo" ? bank.length : Math.min(HAASTE_QUESTIONS, bank.length);
-  const order = mode === "soolo" ? pickIndexes(bank.length, bank.length) : pickIndexes(bank.length, qCount);
+  const qCount = Math.min(mode === "soolo" ? SOOLO_QUESTIONS : HAASTE_QUESTIONS, bank.length);
+  // Kaksintaistelun lopulliset kysymykset valitaan aloitettaessa, kun pelaajat tiedetään (startRoom).
+  const questions = pickIndexes(bank.length, qCount).map((k) => shuffleOptions(bank[k]));
   const now = store.now();
   const room: RoomPublic = {
     code,
@@ -147,7 +184,7 @@ export async function createRoom(store: Store, uid: string, mode: RoomMode, bank
   };
   const updates: Record<string, any> = {
     [`rooms/${code}`]: room,
-    [`roomsPrivate/${code}`]: { mode, questions: order.map((k) => bank[k]), state: { i: 0, phase: "lobby", end: 0, rev: 0 } },
+    [`roomsPrivate/${code}`]: { mode, questions, state: { i: 0, phase: "lobby", end: 0, rev: 0 } },
   };
   if (mode === "soolo") updates[`soloRoom/${uid}`] = code;
   await store.update(updates);
@@ -179,7 +216,7 @@ export async function leaveRoom(store: Store, uid: string, code: string) {
   return { ok: true };
 }
 
-export async function startRoom(store: Store, uid: string, code: string) {
+export async function startRoom(store: Store, uid: string, code: string, banks?: GameBanks) {
   const room: RoomPublic | null = await store.get(`rooms/${code}`);
   if (!room) throw new GameError("Huonetta ei löydy");
   if (room.creator !== uid) throw new GameError("Vain huoneen luoja voi aloittaa");
@@ -187,10 +224,28 @@ export async function startRoom(store: Store, uid: string, code: string) {
   if (room.mode === "haaste" && Object.keys(room.players || {}).length < 2)
     throw new GameError("Kaksintaisteluun tarvitaan vähintään kaksi pelaajaa");
   const now = store.now();
-  const res = await txExisting(store, `roomsPrivate/${code}/state`, (s) =>
-    s && s.phase === "lobby" ? { i: 0, phase: "countdown", start: now, end: now + COUNTDOWN_MS, rev: (s.rev || 0) + 1 } : undefined
-  );
+  const uids = Object.keys(room.players || {});
+  // Kaksintaistelu: valitaan kysymykset, joita pelaajat eivät ole vielä nähneet
+  let fresh: BankQuestion[] | null = null;
+  if (room.mode === "haaste" && banks?.haaste?.length) {
+    const seen = await Promise.all(uids.map((u) => store.get(`seen/${u}/haaste`).then((v) => v || {})));
+    fresh = pickFresh(banks.haaste, room.qCount, seen).map(shuffleOptions);
+  }
+  const res = await txExisting(store, `roomsPrivate/${code}`, (p) => {
+    const s = p?.state;
+    if (!s || s.phase !== "lobby") return undefined;
+    return {
+      ...p,
+      ...(fresh ? { questions: fresh } : {}),
+      state: { i: 0, phase: "countdown", start: now, end: now + COUNTDOWN_MS, rev: (s.rev || 0) + 1 },
+    };
+  });
   if (!res.committed) return { ok: true };
+  if (fresh) {
+    const marks: Record<string, true> = {};
+    for (const u of uids) for (const q of fresh) marks[`seen/${u}/haaste/${qKey(q)}`] = true;
+    await store.update(marks);
+  }
   await publish(store, code);
   return { ok: true };
 }
@@ -320,15 +375,26 @@ async function publish(store: Store, code: string) {
 
 async function finalize(store: Store, room: RoomPublic): Promise<Record<string, any>> {
   const updates: Record<string, any> = {};
-  const rows = Object.entries(room.players || {}).map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0, bonus: 0, total: 0 }));
+  const rows: NonNullable<RoomPublic["results"]> = Object.entries(room.players || {}).map(([uid, p]) => ({ uid, name: p.name, score: p.score || 0, bonus: 0, total: 0 }));
   const max = Math.max(...rows.map((r) => r.score));
-  // Juontajan tuplapisteet koskevat peliä, joka päättyy tapahtuman aikana
-  const mult = await scoreMultiplier(store);
+  // Tuplapisteet eivät koske soolo- eikä kaksintaistelupelejä (reiluus: yksi yritys / parhaat 3).
+  // Voittobonus vain, jos jokainen osallistuja sai pisteitä: estää sovitut "luovutusvoitot".
+  const allScored = rows.every((r) => r.score > 0);
   for (const r of rows) {
-    if (room.mode === "haaste" && rows.length >= 2 && max > 0 && r.score === max) r.bonus = WIN_BONUS;
-    r.total = (r.score + r.bonus) * mult;
+    if (room.mode === "haaste" && rows.length >= 2 && allScored && max > 0 && r.score === max) r.bonus = WIN_BONUS;
+    r.total = r.score + r.bonus;
   }
   rows.sort((a, b) => b.total - a.total);
+
+  // Kaksintaistelujen historia: kuudes ja myöhemmät pelit ovat harjoituspelejä
+  const hists: Record<string, Record<string, number>> = {};
+  if (room.mode === "haaste") {
+    for (const r of rows) {
+      const hist: Record<string, number> = (await store.get(`history/${r.uid}/haaste`)) || {};
+      hists[r.uid] = hist;
+      if (!(room.code in hist) && Object.keys(hist).length >= HAASTE_SCORED_GAMES) r.practice = true;
+    }
+  }
   updates[`rooms/${room.code}/results`] = rows;
 
   const locked = store.now() > SCORES_LOCK_AT;
@@ -339,7 +405,8 @@ async function finalize(store: Store, room: RoomPublic): Promise<Record<string, 
       updates[`scores/${r.uid}/soolo`] = r.total;
       updates[`history/${r.uid}/soolo/${room.code}`] = r.total;
     } else {
-      const hist: Record<string, number> = (await store.get(`history/${r.uid}/haaste`)) || {};
+      if (r.practice) continue;
+      const hist = hists[r.uid];
       hist[room.code] = r.total;
       const best = Object.values(hist).sort((a, b) => b - a).slice(0, HAASTE_COUNTED);
       updates[`history/${r.uid}/haaste/${room.code}`] = r.total;
@@ -347,9 +414,8 @@ async function finalize(store: Store, room: RoomPublic): Promise<Record<string, 
     }
   }
   const id = `room-${room.code}`;
-  const x2 = mult > 1 ? " ⚡x2" : "";
   if (room.mode === "soolo") {
-    updates[`feed/${id}`] = feedEntry(store.now(), `🎄 {0} pelasi soolovisan: ${rows[0].total} p${x2}`, [rows[0].uid]);
+    updates[`feed/${id}`] = feedEntry(store.now(), `🎄 {0} pelasi soolovisan: ${rows[0].total} p`, [rows[0].uid]);
   } else {
     // Kaksintaistelijat oppivat toistensa nimimerkit
     for (const a of rows) for (const b of rows) if (a.uid !== b.uid) updates[`known/${a.uid}/${b.uid}`] = b.name;
@@ -360,7 +426,7 @@ async function finalize(store: Store, room: RoomPublic): Promise<Record<string, 
     updates[`feed/${id}`] = feedEntry(
       store.now(),
       winners.length
-        ? `⚔️ ${ph(winners)} voitti kaksintaistelun${others.length ? ` (vastassa ${others.map((r) => `{${uids.indexOf(r.uid)}}`).join(", ")})` : ""}${x2}`
+        ? `⚔️ ${ph(winners)} voitti kaksintaistelun${others.length ? ` (vastassa ${others.map((r) => `{${uids.indexOf(r.uid)}}`).join(", ")})` : ""}`
         : `⚔️ Kaksintaistelu päättyi tasan`,
       uids
     );

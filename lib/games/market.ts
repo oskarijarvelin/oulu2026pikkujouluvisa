@@ -1,4 +1,4 @@
-// Tori: pisteiden ja tökkäysten kauppa, tökkäykset (jäähyt) ja pelaajien väliset vedot.
+// Tori: pisteiden ja tökkäysten kauppa, tökkäykset (saldovapaat) ja pelaajien väliset vedot.
 //
 // Kaikki tila on yhdessä solmussa `market`, jotta jokainen kauppa/veto/tökkäys voidaan
 // tehdä yhdellä atomisella transaktiolla (ei tuplakulutusta).
@@ -20,7 +20,7 @@ import { assertHost, feedPush, inbox, learn, nickOf, resolveNick, reveal } from 
 
 export const POKES_START = 3;
 export const TIMEOUT_MS = 15 * 60 * 1000;
-/** Jäähyn jälkeen pelaaja on suojassa uusilta tökkäyksiltä */
+/** Saldovapaan jälkeen pelaaja on suojassa uusilta tökkäyksiltä */
 export const IMMUNITY_MS = 15 * 60 * 1000;
 export const TRADE_MAX_POINTS = 2000;
 export const TRADE_MAX_POKES = 3;
@@ -32,6 +32,8 @@ export const BOUNTY_MAX = 500;
 export const POOL_MIN = 50;
 export const POOL_MAX = 300;
 export const EVENT_MS = 10 * 60 * 1000;
+/** Torin nettosaldon raja (±). Estää pisteiden kasaamisen yhdelle pelaajalle lahjoittamalla. */
+export const TORI_LIMIT = 2000;
 
 export type HostEvent = { type: "tupla" | "rauha"; until: number; startedAt: number };
 
@@ -166,12 +168,28 @@ export async function marketTx<T>(store: Store, apply: (m: Market) => T): Promis
 export function guardActive(m: Market, uid: string, now: number) {
   if (now > SCORES_LOCK_AT) throw new GameError("Pistekisa on päättynyt");
   const t = timeoutOf(m, uid, now);
-  if (t) throw new GameError(`Olet jäähyllä vielä ${Math.ceil((t.until - now) / 60000)} min`);
+  if (t) throw new GameError(`Olet saldovapaalla vielä ${Math.ceil((t.until - now) / 60000)} min`);
 }
 
 export function addPoints(m: Market, uid: string, delta: number) {
   m.kauppa = m.kauppa || {};
   m.kauppa[uid] = (m.kauppa[uid] || 0) + delta;
+}
+
+export function toriRoom(m: Market, uid: string) {
+  const cur = m.kauppa?.[uid] || 0;
+  return { up: TORI_LIMIT - cur, down: TORI_LIMIT + cur };
+}
+
+/** Heittää, jos muutos veisi torisaldon rajan ulkopuolelle. who = virheviestin subjekti. */
+export function assertTori(m: Market, uid: string, delta: number, who = "Sinä") {
+  if (!delta) return;
+  const r = toriRoom(m, uid);
+  const lim = TORI_LIMIT.toLocaleString("fi-FI");
+  if (delta > 0 && delta > r.up)
+    throw new GameError(`Torisaldon raja on +${lim} p: ${who === "Sinä" ? "voit" : `${who} voi`} saada torilta vielä ${Math.max(0, r.up)} p`);
+  if (delta < 0 && -delta > r.down)
+    throw new GameError(`Torisaldon raja on −${lim} p: ${who === "Sinä" ? "voit" : `${who} voi`} käyttää torilla vielä ${Math.max(0, r.down)} p`);
 }
 
 export function addPokes(m: Market, uid: string, delta: number) {
@@ -218,31 +236,34 @@ export async function poke(store: Store, uid: string, nickIn: unknown) {
   // Tarkistetaan omat edellytykset ennen arvausta, ettei väärästä arvauksesta sakoteta turhaan
   const [myPokes, myTimeout] = await Promise.all([store.get(`market/pokes/${uid}`), store.get(`market/timeouts/${uid}`)]);
   if ((myPokes ?? POKES_START) < 1) throw new GameError("Sinulla ei ole tökkäyksiä");
-  if (myTimeout && myTimeout.until > now) throw new GameError("Olet itse jäähyllä");
+  if (myTimeout && myTimeout.until > now) throw new GameError("Olet itse saldovapaalla");
   const target = await resolveNick(store, uid, nickIn);
   const them = await nickOf(store, target);
   const paid = await marketTx(store, (m) => {
     guardActive(m, uid, now);
     if (pokesOf(m, uid) < 1) throw new GameError("Sinulla ei ole tökkäyksiä");
-    if (timeoutOf(m, target, now)) throw new GameError(`${them} on jo jäähyllä`);
-    if (isImmune(m, target, now)) throw new GameError(`${them} on vielä suojassa jäähyn jälkeen`);
+    if (timeoutOf(m, target, now)) throw new GameError(`${them} on jo saldovapaalla`);
+    if (isImmune(m, target, now)) throw new GameError(`${them} on vielä suojassa saldovapaan jälkeen`);
     addPokes(m, uid, -1);
     m.timeouts = m.timeouts || {};
     m.timeouts[target] = { until: now + TIMEOUT_MS, by: uid, immuneUntil: now + TIMEOUT_MS + IMMUNITY_MS };
     let sum = 0;
     Object.values(m.bounties || {}).forEach((b) => {
       if (b.status !== "open" || b.target !== target) return;
-      addPoints(m, uid, b.amount);
+      // Torisaldon katto: ylimenevä osa palautetaan palkkion asettajalle
+      const pay = Math.max(0, Math.min(b.amount, toriRoom(m, uid).up));
+      addPoints(m, uid, pay);
+      if (pay < b.amount) addPoints(m, b.by, b.amount - pay);
       b.status = "paid";
       b.paidTo = uid;
       b.closedAt = now;
-      sum += b.amount;
+      sum += pay;
     });
     return sum;
   });
   await Promise.all([learn(store, target, uid), learn(store, uid, target)]);
-  await inbox(store, target, `🫵 ${me} tökkäsi sinut jäähylle!`);
-  await feedPush(store, `🫵 {0} joutui jäähylle 15 minuutiksi!${paid ? ` Tökkääjä kuittasi palkkiot: ${paid} p 💰` : ""}`, [target]);
+  await inbox(store, target, `🫵 ${me} tökkäsi sinut saldovapaalle!`);
+  await feedPush(store, `🫵 {0} lähti 15 minuutin saldovapaalle!${paid ? ` Tökkääjä kuittasi palkkiot: ${paid} p 💰` : ""}`, [target]);
   return { ok: true, nick: them, paid };
 }
 
@@ -263,6 +284,7 @@ export async function offerCreate(store: Store, uid: string, toNick: unknown, gi
     if (openCount(m, uid) >= MAX_OPEN_PER_PLAYER) throw new GameError(`Sinulla voi olla enintään ${MAX_OPEN_PER_PLAYER} avointa tarjousta/vetoa`);
     if (total + (m.kauppa?.[uid] || 0) < give.points) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
     if (pokesOf(m, uid) < give.pokes) throw new GameError("Sinulla ei ole tarpeeksi tökkäyksiä");
+    assertTori(m, uid, want.points - give.points);
     m.offers = m.offers || {};
     m.offers[id] = { id, from: uid, to: to || null, give, want, status: "open", createdAt: now };
   });
@@ -282,11 +304,13 @@ export async function offerAccept(store: Store, uid: string, id: string) {
     if (o.from === uid) throw new GameError("Et voi hyväksyä omaa tarjoustasi");
     if (o.to && o.to !== uid) throw new GameError("Tarjous on osoitettu toiselle");
     guardActive(m, uid, now);
-    if (timeoutOf(m, o.from, now)) throw new GameError(`${them} on jäähyllä, kauppa ei onnistu nyt`);
+    if (timeoutOf(m, o.from, now)) throw new GameError(`${them} on saldovapaalla, kauppa ei onnistu nyt`);
     if (sellerTotal + (m.kauppa?.[o.from] || 0) < o.give.points || pokesOf(m, o.from) < o.give.pokes)
       throw new GameError(`${them} ei pysty enää maksamaan tarjoustaan`);
     if (buyerTotal + (m.kauppa?.[uid] || 0) < o.want.points) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
     if (pokesOf(m, uid) < o.want.pokes) throw new GameError("Sinulla ei ole tarpeeksi tökkäyksiä");
+    assertTori(m, uid, o.give.points - o.want.points);
+    assertTori(m, o.from, o.want.points - o.give.points, them);
     addPoints(m, o.from, o.want.points - o.give.points);
     addPoints(m, uid, o.give.points - o.want.points);
     addPokes(m, o.from, o.want.pokes - o.give.pokes);
@@ -337,6 +361,8 @@ export async function betCreate(store: Store, uid: string, toNick: unknown, stak
     guardActive(m, uid, now);
     if (openCount(m, uid) >= MAX_OPEN_PER_PLAYER) throw new GameError(`Sinulla voi olla enintään ${MAX_OPEN_PER_PLAYER} avointa tarjousta/vetoa`);
     if (total + (m.kauppa?.[uid] || 0) < stake) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
+    assertTori(m, uid, stake);
+    assertTori(m, uid, -stake);
     m.bets = m.bets || {};
     m.bets[id] = { id, from: uid, to: to || null, stake, game, status: "open", createdAt: now };
   });
@@ -365,6 +391,13 @@ export async function betAccept(store: Store, uid: string, id: string, choice?: 
     if (b.to && b.to !== uid) throw new GameError("Veto on osoitettu toiselle");
     guardActive(m, uid, now);
     if (myTotal + (m.kauppa?.[uid] || 0) < b.stake) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
+    assertTori(m, uid, b.stake);
+    assertTori(m, uid, -b.stake);
+    if (toriRoom(m, b.from).up < b.stake || toriRoom(m, b.from).down < b.stake) {
+      b.status = "cancelled";
+      b.closedAt = now;
+      return { cancelled: true as const };
+    }
     if (theirTotal + (m.kauppa?.[b.from] || 0) < b.stake) {
       b.status = "cancelled";
       b.closedAt = now;
@@ -430,6 +463,7 @@ export async function bountyCreate(store: Store, uid: string, target: string, am
   await marketTx(store, (m) => {
     guardActive(m, uid, now);
     if (total + (m.kauppa?.[uid] || 0) < amount) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
+    assertTori(m, uid, -amount);
     addPoints(m, uid, -amount);
     m.bounties = m.bounties || {};
     m.bounties[id] = { id, target, by: uid, amount, status: "open", createdAt: now };
@@ -480,6 +514,7 @@ export async function poolBet(store: Store, uid: string, id: string, pick: strin
     if (!p || p.status !== "open") throw new GameError("Veto on jo suljettu");
     if (m.poolBets?.[id]?.[uid]) throw new GameError("Olet jo veikannut tässä");
     if (total + (m.kauppa?.[uid] || 0) < stake) throw new GameError("Sinulla ei ole tarpeeksi pisteitä");
+    assertTori(m, uid, -stake);
     addPoints(m, uid, -stake);
     m.poolBets = m.poolBets || {};
     m.poolBets[id] = m.poolBets[id] || {};
@@ -516,7 +551,8 @@ export async function poolResolve(store: Store, uid: string, id: string, winner:
       });
     } else {
       winners.forEach(([u, b]) => {
-        const pay = Math.floor((pot * b.stake) / winStake);
+        // Torisaldon katto koskee myös voittoja; ylimenevä osa jää jakamatta
+        const pay = Math.max(0, Math.min(Math.floor((pot * b.stake) / winStake), toriRoom(m, u).up));
         addPoints(m, u, pay);
         b.payout = pay;
       });

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, animate as animateValue, motion } from "framer-motion";
 import { COLORS, PlayerScore, SHAPES } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
 
@@ -46,13 +46,13 @@ export function Snow({ count = 60 }: { count?: number }) {
   );
 }
 
-export function Qr({ url, size = 280 }: { url: string; size?: number }) {
+export function Qr({ url, size = 280, dark = "#002350", margin = 1 }: { url: string; size?: number; dark?: string; margin?: number }) {
   const [src, setSrc] = useState<string>("");
   useEffect(() => {
-    QRCode.toDataURL(url, { width: size * 2, margin: 1, color: { dark: "#002350", light: "#FFFFFF" } })
+    QRCode.toDataURL(url, { width: size * 2, margin, color: { dark, light: "#FFFFFF" } })
       .then(setSrc)
       .catch(() => setSrc(""));
-  }, [url, size]);
+  }, [url, size, dark, margin]);
   if (!src) return <div style={{ width: size, height: size }} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} width={size} height={size} alt={`QR-koodi: ${url}`} className="rounded-2xl" />;
@@ -113,6 +113,48 @@ export function OptionBadge({ i, className }: { i: number; className?: string })
   );
 }
 
+/** Luku, joka laskee näyttävästi arvosta toiseen */
+export function CountUp({ from, to, duration = 1.4, delay = 0 }: { from: number; to: number; duration?: number; delay?: number }) {
+  const [v, setV] = useState(from);
+  useEffect(() => {
+    setV(from);
+    const c = animateValue(from, to, { duration, delay, ease: [0.16, 1, 0.3, 1], onUpdate: (x) => setV(Math.round(x)) });
+    return () => c.stop();
+  }, [from, to, duration, delay]);
+  return <>{v.toLocaleString("fi-FI")}</>;
+}
+
+/** Konfettisade brändiväreillä (voittajan julkistus) */
+export function Confetti({ count = 120 }: { count?: number }) {
+  const [bits] = useState(() =>
+    Array.from({ length: count }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      drift: (Math.random() - 0.5) * 30,
+      delay: Math.random() * 0.8,
+      dur: 2.8 + Math.random() * 2.2,
+      rot: (Math.random() - 0.5) * 900,
+      w: 8 + Math.random() * 10,
+      round: Math.random() < 0.3,
+      color: ["#F06721", "#F5C400", "#C882A0", "#E1E1E1", "#4FA3D9", "#2E8B57"][i % 6],
+    }))
+  );
+  return (
+    <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden>
+      {bits.map((b) => (
+        <motion.span
+          key={b.id}
+          className={cn("absolute top-0", b.round ? "rounded-full" : "rounded-sm")}
+          style={{ left: `${b.x}%`, width: b.w, height: b.round ? b.w : b.w * 0.45, background: b.color }}
+          initial={{ y: "-5vh", x: 0, rotate: 0, opacity: 1 }}
+          animate={{ y: "110vh", x: `${b.drift}vw`, rotate: b.rot, opacity: [1, 1, 0.8] }}
+          transition={{ duration: b.dur, delay: b.delay, ease: "easeIn" }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function Leaderboard({
   scores,
   limit = 10,
@@ -131,7 +173,7 @@ export function Leaderboard({
   useEffect(() => {
     if (!animate) return;
     setShowNew(false);
-    const t = setTimeout(() => setShowNew(true), 1200);
+    const t = setTimeout(() => setShowNew(true), 1400);
     return () => clearTimeout(t);
   }, [animate, scores]);
 
@@ -143,33 +185,60 @@ export function Leaderboard({
     .slice(0, limit);
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex w-full flex-col gap-2">
       <AnimatePresence>
         {sorted.map((r, i) => {
           const delta = r.total - r.prevTotal;
           const move = r.prevRank - r.rank;
+          const lead = showNew && i === 0;
           return (
             <motion.div
               layout
               key={r.uid}
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ type: "spring", stiffness: 120, damping: 18 }}
+              initial={{ opacity: 0, x: -60, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{
+                layout: { type: "spring", stiffness: 90, damping: 16 },
+                default: { type: "spring", stiffness: 140, damping: 16, delay: animate && !showNew ? i * 0.07 : 0 },
+              }}
               className={cn(
-                "flex items-center gap-4 rounded-2xl px-5",
+                "relative flex items-center gap-4 overflow-hidden rounded-2xl px-5",
                 compact ? "py-2 text-lg" : "py-3 text-2xl",
-                i === 0 ? "bg-hilla text-white" : "bg-white/10",
+                lead ? "bg-hilla text-white shadow-[0_0_40px_rgba(240,103,33,0.55)]" : "bg-white/10",
                 highlightUid === r.uid && "ring-4 ring-jakala"
               )}
             >
-              <span className="w-10 font-bold tabular-nums">{showNew ? r.rank : i + 1}.</span>
-              <span className="flex-1 truncate font-medium">{r.name}</span>
-              {showNew && move > 0 && <span className="text-base text-green-300">▲{move}</span>}
-              {showNew && move < 0 && <span className="text-base text-red-300">▼{-move}</span>}
-              {delta > 0 && (
-                <span className={cn("text-base tabular-nums", showNew ? "opacity-60" : "text-jakala")}>+{delta}</span>
+              {/* Nousijan välähdys */}
+              {showNew && move > 0 && (
+                <motion.span
+                  className="absolute inset-0 bg-jakala"
+                  initial={{ opacity: 0.55 }}
+                  animate={{ opacity: 0 }}
+                  transition={{ duration: 1.4, delay: 0.3 }}
+                />
               )}
-              <span className="w-28 text-right font-bold tabular-nums">{showNew ? r.total : r.prevTotal}</span>
+              <span className="relative w-10 font-bold tabular-nums">{showNew ? r.rank : i + 1}.</span>
+              <span className="relative flex flex-1 items-center gap-2 truncate font-medium">
+                {lead && (
+                  <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", delay: 0.4 }}>
+                    👑
+                  </motion.span>
+                )}
+                <span className="truncate">{r.name}</span>
+                {r.streak >= 3 && <span className="text-base text-jakala">🔥{r.streak}</span>}
+              </span>
+              {showNew && move > 0 && (
+                <motion.span initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="relative text-base font-bold text-jakala">
+                  ▲{move}
+                </motion.span>
+              )}
+              {showNew && move < 0 && <span className="relative text-base text-kanerva">▼{-move}</span>}
+              {delta > 0 && (
+                <span className={cn("relative text-base tabular-nums", showNew ? "opacity-60" : "font-bold text-jakala")}>+{delta}</span>
+              )}
+              <span className="relative w-32 text-right font-bold tabular-nums">
+                {showNew && animate ? <CountUp from={r.prevTotal} to={r.total} /> : (showNew ? r.total : r.prevTotal).toLocaleString("fi-FI")}
+              </span>
             </motion.div>
           );
         })}

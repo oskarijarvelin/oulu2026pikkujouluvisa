@@ -19,6 +19,7 @@ export function HostPanel({ db }: { db: Backend }) {
   const market = useValue<Market>(db, "market");
   const kudos = useValue<Record<string, Record<string, unknown>>>(db, "kudos");
   const pokesPaused = useValue<boolean>(db, "marketConfig/pokesPaused");
+  const menuOpen = useValue<boolean>(db, "gate/menuOpen");
   const ev = useHostEvent(db);
   const [title, setTitle] = useState("Kuka johtaa tulostaulua klo 23.00?");
   const [winner, setWinner] = useState<Record<string, string>>({});
@@ -55,6 +56,25 @@ export function HostPanel({ db }: { db: Backend }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <ChatModeration db={db} realOf={realOf} nickOf={nickOf} act={act} />
+      <div className="rounded-2xl bg-white/5 p-3">
+        <div className="mb-2 text-xs uppercase tracking-widest opacity-60">Päävalikko</div>
+        <p className="mb-2 text-sm opacity-80">
+          {menuOpen
+            ? "Auki: pelaajat pääsevät päävalikkoon ja muihin peleihin."
+            : "Kiinni: pelaajat ohjataan show-peliin. Aukeaa automaattisesti, kun show-peli päättyy."}
+        </p>
+        <button
+          onClick={() => {
+            if (menuOpen && !confirm("Suljetaanko päävalikko? Pelaajat ohjataan takaisin show-peliin.")) return;
+            db.update({ "gate/menuOpen": !menuOpen, "gate/openedAt": Date.now() });
+          }}
+          className={cn("w-full rounded-xl py-3 font-semibold", menuOpen ? "bg-metsa" : "bg-puolukka")}
+        >
+          {menuOpen ? "🔓 Päävalikko AUKI, sulje" : "🔒 Päävalikko KIINNI, avaa käsin"}
+        </button>
+      </div>
+
       <div className="rounded-2xl bg-white/5 p-3">
         <div className="mb-2 text-xs uppercase tracking-widest opacity-60">Tori ja tapahtumat</div>
         {msg && <p className="mb-2 rounded-lg bg-white/10 p-2 text-sm">{msg}</p>}
@@ -68,7 +88,7 @@ export function HostPanel({ db }: { db: Backend }) {
           <button disabled={!!ev} onClick={() => startEvent("tupla")} className="rounded-xl bg-jakala py-3 font-bold text-yotaivas disabled:opacity-40">
             ⚡ Tuplapisteet 10 min
           </button>
-          <button disabled={!!ev} onClick={() => startEvent("rauha")} className="rounded-xl bg-sky-700 py-3 font-bold disabled:opacity-40">
+          <button disabled={!!ev} onClick={() => startEvent("rauha")} className="rounded-xl bg-perameri py-3 font-bold disabled:opacity-40">
             🕊️ Joulurauha 10 min
           </button>
           <button
@@ -167,6 +187,72 @@ export function HostPanel({ db }: { db: Backend }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Chatin valvonta: viimeisimmät viestit oikeine niminein, poisto ja 30 min hiljennys */
+function ChatModeration({
+  db,
+  realOf,
+  nickOf,
+  act,
+}: {
+  db: Backend;
+  realOf: (uid?: string | null) => string;
+  nickOf: (uid: string) => string;
+  act: (a: Parameters<typeof gameAction>[1], ok: string) => Promise<void>;
+}) {
+  const chat = useValue<Record<string, { at: number; by: string; text: string }>>(db, "chat");
+  const mutes = useValue<Record<string, { until: number }>>(db, "chatMute");
+  const [open, setOpen] = useState(false);
+  const now = db.now();
+  const list = Object.entries(chat || {})
+    .sort((a, b) => b[1].at - a[1].at)
+    .slice(0, open ? 40 : 6);
+  const muted = Object.entries(mutes || {}).filter(([, m]) => m?.until > now);
+  return (
+    <div className="rounded-2xl bg-white/5 p-3">
+      <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-widest opacity-60">
+        <span>💬 Chat ({Object.keys(chat || {}).length})</span>
+        <button onClick={() => setOpen(!open)} className="normal-case tracking-normal underline">
+          {open ? "Näytä vähemmän" : "Näytä enemmän"}
+        </button>
+      </div>
+      {!list.length && <div className="text-sm opacity-60">Ei viestejä</div>}
+      <div className="flex flex-col gap-1.5">
+        {list.map(([id, m]) => (
+          <div key={id} className="flex items-start gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs opacity-60">
+                {new Date(m.at).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })} · {nickOf(m.by)} ({realOf(m.by)})
+              </div>
+              <div className="break-words">{m.text}</div>
+            </div>
+            <button
+              onClick={() => confirm("Poistetaanko viesti?") && act({ action: "chatDelete", id }, "Viesti poistettu")}
+              className="rounded-lg bg-puolukka/80 px-2 py-1 text-xs font-bold"
+            >
+              Poista
+            </button>
+            <button
+              onClick={() => confirm(`Hiljennetäänkö ${nickOf(m.by)} 30 minuutiksi?`) && act({ action: "chatMute", uid: m.by }, "Hiljennetty 30 min")}
+              className="rounded-lg bg-white/15 px-2 py-1 text-xs font-bold"
+            >
+              🔇
+            </button>
+          </div>
+        ))}
+      </div>
+      {muted.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+          {muted.map(([uid]) => (
+            <button key={uid} onClick={() => act({ action: "chatMute", uid, unmute: true }, "Hiljennys poistettu")} className="rounded-full bg-white/10 px-3 py-1">
+              🔇 {nickOf(uid)} · poista hiljennys
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

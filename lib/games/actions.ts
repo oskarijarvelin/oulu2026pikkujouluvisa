@@ -1,5 +1,5 @@
 // Kaikkien palvelintoimintojen jakelu: visapelit (logic.ts), tori (market.ts),
-// nimimerkit (names.ts) sekä tonttujahti, tehtävät ja peukut (social.ts).
+// nimimerkit (names.ts) sekä tonttujahti, tehtävät ja piilokiitokset (social.ts).
 import { GameError, type Store } from "./base";
 import { createRoom, joinRoom, leaveRoom, startRoom, answer, tick, type GameBanks, type RoomMode } from "./logic";
 import {
@@ -23,7 +23,9 @@ import {
 } from "./market";
 import { refreshTop10, register } from "./names";
 import { pulmaGuess, pulmaHint, pulmaList, pulmaSkip } from "./pulmat";
-import { claimTonttu, kudosNames, kudosSend, missionClaim, missionGet, setHint } from "./social";
+import { chatDelete, chatMute, chatSend, tonttuLetters } from "./chat";
+import { anagramGuess, anagramHint, anagramSkip, hakuFind, sanatGet } from "./sanat";
+import { claimTonttu, kudosNames, kudosSend, missionClaim, missionGet, normTonttuCode, setHint } from "./social";
 
 export type GameAction =
   | { action: "register"; nick: string; realName: string; hint?: string }
@@ -57,7 +59,16 @@ export type GameAction =
   | { action: "pulmat" }
   | { action: "pulmaGuess"; id: string; answer: string }
   | { action: "pulmaHint"; id: string }
-  | { action: "pulmaSkip"; id: string };
+  | { action: "pulmaSkip"; id: string }
+  | { action: "sanat" }
+  | { action: "anagramGuess"; id: string; answer: string }
+  | { action: "anagramHint"; id: string }
+  | { action: "anagramSkip"; id: string }
+  | { action: "hakuFind"; line: number[] }
+  | { action: "chat"; text: string }
+  | { action: "chatDelete"; id: string }
+  | { action: "chatMute"; uid: string; unmute?: boolean }
+  | { action: "tonttuLetters"; count: number };
 
 const str = (v: unknown) => String(v ?? "").replace(/[.#$\[\]\/]/g, "").slice(0, 64);
 
@@ -76,9 +87,17 @@ const SCORE_ACTIONS = new Set<GameAction["action"]>([
   "missionClaim",
   "refreshTop",
   "pulmaGuess",
+  "anagramGuess",
+  "hakuFind",
+  "chat",
 ]);
 
+/** Toiminnot, jotka sallitaan ennen kuin päävalikko avautuu (rekisteröinti ja juontajan työkalut). */
+const BEFORE_MENU = new Set<string>(["register", "poolCreate", "poolClose", "poolResolve", "gift", "refreshTop", "chatDelete", "chatMute", "tonttuLetters"]);
+
 export async function runAction(store: Store, uid: string, banks: GameBanks, a: GameAction): Promise<any> {
+  if (!BEFORE_MENU.has(a?.action) && !(await store.get("gate/menuOpen")))
+    throw new GameError("Ilta alkaa show-pelillä! Muut pelit aukeavat, kun show on ohi.");
   try {
     return await dispatch(store, uid, banks, a);
   } finally {
@@ -99,7 +118,7 @@ async function dispatch(store: Store, uid: string, banks: GameBanks, a: GameActi
     case "leave":
       return leaveRoom(store, uid, code);
     case "start":
-      return startRoom(store, uid, code);
+      return startRoom(store, uid, code, banks);
     case "answer":
       return answer(store, uid, code, Number(a.i), Number(a.choice));
     case "tick":
@@ -133,7 +152,7 @@ async function dispatch(store: Store, uid: string, banks: GameBanks, a: GameActi
     case "gift":
       return hostGift(store, uid);
     case "tonttu":
-      return claimTonttu(store, uid, str(a.code).replace(/[^a-z0-9]/gi, ""));
+      return claimTonttu(store, uid, normTonttuCode(str(a.code)), banks.salat?.sana);
     case "missionGet":
       return missionGet(store, uid);
     case "missionClaim":
@@ -154,6 +173,24 @@ async function dispatch(store: Store, uid: string, banks: GameBanks, a: GameActi
       return pulmaHint(store, uid, banks.pulmat || [], str(a.id));
     case "pulmaSkip":
       return pulmaSkip(store, uid, banks.pulmat || [], str(a.id));
+    case "sanat":
+      return sanatGet(store, uid, banks.sanat);
+    case "anagramGuess":
+      return anagramGuess(store, uid, banks.sanat, str(a.id), String(a.answer ?? "").slice(0, 80));
+    case "anagramHint":
+      return anagramHint(store, uid, banks.sanat, str(a.id));
+    case "anagramSkip":
+      return anagramSkip(store, uid, banks.sanat, str(a.id));
+    case "hakuFind":
+      return hakuFind(store, uid, banks.sanat, a.line);
+    case "chat":
+      return chatSend(store, uid, banks.salat, a.text);
+    case "chatDelete":
+      return chatDelete(store, uid, str(a.id));
+    case "chatMute":
+      return chatMute(store, uid, str(a.uid), !!a.unmute);
+    case "tonttuLetters":
+      return tonttuLetters(store, uid, banks.salat, a.count);
     default:
       throw new GameError("Tuntematon toiminto");
   }

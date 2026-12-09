@@ -153,7 +153,12 @@ export class ShowDriver {
       .slice(0, 3)
       .map(([uid]) => uid);
     const now = this.db.now();
-    const updates: Record<string, any> = { "show/state": { ...s, phase: "final", seq: s.seq + 1 } };
+    const updates: Record<string, any> = {
+      "show/state": { ...s, phase: "final", seq: s.seq + 1 },
+      // Show-peli on ohi: päävalikko ja muut pelit aukeavat kaikille
+      "gate/menuOpen": true,
+      "gate/openedAt": now,
+    };
     // Palkintopallille nousseet paljastuvat
     top.forEach((uid) => {
       const nick = profiles[uid]?.nick;
@@ -236,7 +241,7 @@ export class ShowDriver {
       this.db.get("private/current"),
       this.db.get("market/timeouts") as Promise<Record<string, { until: number }> | null>,
     ]);
-    // Jäähyllä annetut vastaukset eivät kelpaa (säännöt estävät ne myös tuotannossa)
+    // Saldovapaalla annetut vastaukset eivät kelpaa (säännöt estävät ne myös tuotannossa)
     const answers: Record<string, Answer> = {};
     Object.entries(rawAnswers || {}).forEach(([uid, a]) => {
       const t = timeouts?.[uid];
@@ -314,6 +319,8 @@ export class ShowDriver {
         "show/question": null,
         "private/current": null,
         "show/state": { ...INITIAL_STATE, total: this.flat.length, seq: s.seq + 1 },
+        // Uusi show-kierros: päävalikko suljetaan, kunnes show taas päättyy
+        "gate/menuOpen": false,
       };
       Object.keys(scores).forEach((uid) => (updates[`scores/${uid}/show`] = null));
       await this.db.update(updates);

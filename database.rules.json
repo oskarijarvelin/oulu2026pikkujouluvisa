@@ -14,6 +14,10 @@
       ".read": false,
       ".write": false
     },
+    "gate": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
     "hosts": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
@@ -135,6 +139,27 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
       }
+    },
+    "sanat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "salat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "chat": {
+      ".read": "auth != null"
+    },
+    "chatPrivate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "chatMute": {
+      ".read": "auth != null"
     }
   }
 }

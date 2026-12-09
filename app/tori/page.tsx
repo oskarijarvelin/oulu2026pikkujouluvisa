@@ -9,6 +9,7 @@ import type { Backend } from "@/lib/show/backend";
 import type { Player } from "@/lib/show/types";
 import { GUESS_PENALTY } from "@/lib/games/names";
 import {
+  TORI_LIMIT,
   BET_MAX,
   BET_MIN,
   BOUNTY_MAX,
@@ -31,6 +32,7 @@ import {
   type Offer,
 } from "@/lib/games/market";
 import { buildRows, fmt, type Row } from "@/lib/games/leaderboard";
+import { PageTitle } from "@/components/brand/icons";
 import { cn } from "@/lib/utils";
 
 type Tab = "tokkaa" | "kauppa" | "vedot" | "palkkiot";
@@ -81,10 +83,14 @@ function Tori({ db }: { db: Backend }) {
 
   return (
     <Screen back>
-      <h1 className="text-4xl font-black">🛒 Tori</h1>
+      <PageTitle icon="tori">Tori</PageTitle>
       <div className="mb-4 mt-2 flex flex-wrap gap-2 text-sm">
         <span className="rounded-full bg-white/10 px-3 py-1">
           Saldo <b className="tabular-nums">{fmt(balance)} p</b>
+        </span>
+        <span className="rounded-full bg-white/10 px-3 py-1" title={`Torin nettosaldo voi olla enintään ±${fmt(TORI_LIMIT)} p`}>
+          Tori <b className="tabular-nums">{(market?.kauppa?.[db.uid] || 0) > 0 ? "+" : ""}{fmt(market?.kauppa?.[db.uid] || 0)}</b>
+          <span className="opacity-60"> / ±{fmt(TORI_LIMIT)}</span>
         </span>
         <span className="rounded-full bg-white/10 px-3 py-1">
           Tökkäykset <b>{"🫵".repeat(myPokes) || "0"}</b>
@@ -137,8 +143,8 @@ function Tori({ db }: { db: Backend }) {
               now={now}
               busy={busy}
               onPoke={(nick) => {
-                if (confirm(`Tökätäänkö ${nick} jäähylle 15 minuutiksi?`))
-                  return act({ action: "poke", nick }, (r) => `${r.nick} on nyt jäähyllä 🥶${r.paid ? ` Kuittasit palkkiot: ${r.paid} p 💰` : ""}`);
+                if (confirm(`Tökätäänkö ${nick} 15 minuutin saldovapaalle?`))
+                  return act({ action: "poke", nick }, (r) => `${r.nick} on nyt saldovapaalla 🏖️${r.paid ? ` Kuittasit palkkiot: ${r.paid} p 💰` : ""}`);
                 return Promise.resolve(false);
               }}
             />
@@ -175,7 +181,7 @@ function PokeTab({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm opacity-80">
-        Tökkäys lähettää pelaajan 15 minuutin jäähylle: hän ei voi vastata show-peliin, pelata eikä käydä kauppaa. Jäähyn jälkeen hän on 15 min suojassa.
+        Tökkäys lähettää pelaajan 15 minuutin saldovapaalle: hän ei voi vastata show-peliin, pelata eikä käydä kauppaa. Saldovapaan jälkeen hän on 15 min suojassa.
         Tökätäksesi tarvitset kohteen <b>nimimerkin</b>. Tökätty saa tietää, kuka hänet tökkäsi!
       </p>
       {paused && <p className="rounded-xl bg-puolukka/60 p-3">Tökkäykset ovat juuri nyt tauolla.</p>}
@@ -209,8 +215,8 @@ function PokeTab({
           return (
             <div key={uid} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3">
               <span className="flex-1 truncate font-semibold">{n}</span>
-              {t && <span className="text-sm text-sky-200">🥶 {fmtMs(t.until - now)}</span>}
-              {immune && <span className="text-sm text-green-200">🛡️ {fmtMs(market!.timeouts![uid].immuneUntil - now)}</span>}
+              {t && <span className="text-sm text-jakala">🥶 {fmtMs(t.until - now)}</span>}
+              {immune && <span className="text-sm text-jakala">🛡️ {fmtMs(market!.timeouts![uid].immuneUntil - now)}</span>}
               <button
                 disabled={busy || paused || myPokes < 1 || !!t || immune}
                 onClick={() => onPoke(n)}
@@ -470,7 +476,7 @@ function BetTab({
         }}
       >
         <h2 className="font-bold">Uusi veto</h2>
-        {rauha && <p className="rounded-xl bg-sky-700 p-2 text-sm">🕊️ Joulurauha: uusia vetoja ei voi tehdä juuri nyt.</p>}
+        {rauha && <p className="rounded-xl bg-perameri p-2 text-sm">🕊️ Joulurauha: uusia vetoja ei voi tehdä juuri nyt.</p>}
         <TargetInput value={to} onChange={setTo} />
         <div className="grid grid-cols-2 gap-2">
           {(

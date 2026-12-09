@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { JoinGate, Screen } from "@/components/games/common";
 import { QuizRoom } from "@/components/games/quiz-room";
 import { gameAction } from "@/lib/games/client";
+import { PageTitle } from "@/components/brand/icons";
 import type { Backend } from "@/lib/show/backend";
 
 export default function HaastePage() {
@@ -47,8 +48,8 @@ function Haaste({ db }: { db: Backend }) {
 
   return (
     <Screen back>
-      <h1 className="mb-2 text-4xl font-black">⚔️ Kaksintaistelu</h1>
-      <p className="mb-6 opacity-80">Haasta 1–3 kaveria samoihin seitsemään kysymykseen. Nopein oikea vastaus vie eniten pisteitä.</p>
+      <PageTitle icon="haaste">Kaksintaistelu</PageTitle>
+      <p className="mb-6 opacity-80">Haasta 1–3 kaveria samoihin seitsemään kysymykseen. Nopein oikea vastaus vie eniten pisteitä. Viidestä ensimmäisestä kaksintaistelustasi lasketaan kolme parasta, sen jälkeen voit pelata harjoituspelejä.</p>
       <button
         disabled={busy}
         onClick={async () => {

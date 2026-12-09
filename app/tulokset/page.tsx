@@ -1,6 +1,6 @@
 "use client";
+import { BottomNav } from "@/components/games/bottom-nav";
 // Reaaliaikainen tulostaulu. Toimii puhelimessa ja isolla näytöllä (leveä asettelu + QR-koodi).
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
@@ -44,11 +44,8 @@ export default function Tulokset() {
   return (
     <div className="show-bg relative min-h-[100dvh] w-full text-white">
       <Snow count={30} />
-      <div className="relative z-10 mx-auto flex max-w-[1600px] gap-8 px-4 py-6 lg:px-10 lg:py-10">
+      <div className="relative z-10 mx-auto flex max-w-[1600px] gap-8 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-6 lg:px-10 lg:py-10">
         <div className="min-w-0 flex-1">
-          <Link href="/" className="text-sm text-jakala lg:hidden">
-            ← Etusivulle
-          </Link>
           <div className="mt-2 text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026 · Pikkujouluvisa</div>
           <h1 className="mb-1 text-4xl font-black lg:text-6xl">Tulostaulu</h1>
           <p className="mb-6 opacity-70 lg:text-xl">
@@ -96,7 +93,7 @@ export default function Tulokset() {
                   <span className="font-black tabular-nums">{r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</span>
                   <span className="truncate font-semibold">
                     <span className={cn(!names.isKnown(r.uid) && "opacity-70")}>{r.name}</span>
-                    {(timeouts?.[r.uid]?.until || 0) > now && <span className="ml-2" title="Jäähyllä">🥶</span>}
+                    {(timeouts?.[r.uid]?.until || 0) > now && <span className="ml-2" title="Saldovapaalla">🏖️</span>}
                   </span>
                   {GAMES.map((g) => (
                     <span key={g.key} className="hidden text-right tabular-nums opacity-80 md:block">
@@ -137,6 +134,10 @@ export default function Tulokset() {
             </div>
           </div>
         </aside>
+      </div>
+      {/* Puhelimella alanavigaatio; isolla näytöllä ei */}
+      <div className="lg:hidden">
+        <BottomNav />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { JoinGate, Screen } from "@/components/games/common";
 import { QuizRoom } from "@/components/games/quiz-room";
 import { gameAction } from "@/lib/games/client";
 import { useValue } from "@/lib/show/hooks";
+import { HeroIcon, PageTitle } from "@/components/brand/icons";
 import type { Backend } from "@/lib/show/backend";
 
 export default function SooloPage() {
@@ -30,7 +31,7 @@ function Soolo({ db }: { db: Backend }) {
     return (
       <Screen back>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <div className="text-6xl">🎄</div>
+          <HeroIcon name="soolo" />
           <h1 className="text-3xl font-black">Soolovisa pelattu: {done} p</h1>
           <Link href="/tulokset" className="text-jakala underline">
             Katso tulostaulu
@@ -41,7 +42,7 @@ function Soolo({ db }: { db: Backend }) {
 
   return (
     <Screen back>
-      <h1 className="mb-2 text-4xl font-black">🎄 Soolovisa</h1>
+      <PageTitle icon="soolo">Soolovisa</PageTitle>
       <p className="mb-4 opacity-80">10 kysymystä, 15 sekuntia kuhunkin. Nopea oikea vastaus antaa jopa 1000 pistettä.</p>
       <p className="mb-8 rounded-2xl bg-puolukka/30 p-4">
         Voit pelata soolovisan <b>vain kerran</b>, joten aloita vasta, kun olet valmis!

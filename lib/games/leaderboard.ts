@@ -7,6 +7,8 @@ export const GAMES: { key: string; label: string; short: string }[] = [
   { key: "jahti", label: "Tonttujahti", short: "Tontut" },
   { key: "tehtava", label: "Salaiset tehtävät", short: "Tehtävät" },
   { key: "pulmat", label: "Joulupulmat", short: "Pulmat" },
+  { key: "sanat", label: "Sanapaja", short: "Sanat" },
+  { key: "salat", label: "Salaisuudet", short: "Salat" },
   { key: "tori", label: "Tori (kaupat ja vedot)", short: "Tori" },
 ];
 

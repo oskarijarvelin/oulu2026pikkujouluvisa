@@ -1,11 +1,11 @@
 "use client";
-// Tonttupeukut: nimetön kiitos tai kehu toiselle osallistujalle.
+// Piilokiitokset: nimetön kiitos tai kehu toiselle osallistujalle.
 import { useEffect, useState } from "react";
 import { JoinGate, Screen } from "@/components/games/common";
 import { gameAction } from "@/lib/games/client";
 import { useValue } from "@/lib/show/hooks";
 import type { Backend } from "@/lib/show/backend";
-import { KUDOS_MAX } from "@/lib/games/social";
+import { PageTitle } from "@/components/brand/icons";
 import { cn } from "@/lib/utils";
 
 export default function PeukutPage() {
@@ -15,17 +15,17 @@ export default function PeukutPage() {
 function Peukut({ db }: { db: Backend }) {
   const received = useValue<Record<string, { msg: string; at: number }>>(db, `kudos/${db.uid}`);
   const [names, setNames] = useState<string[]>([]);
-  const [left, setLeft] = useState<number | null>(null);
+  const [given, setGiven] = useState<string[]>([]);
   const [to, setTo] = useState("");
   const [text, setText] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    gameAction<{ names: string[]; left: number }>(db, { action: "kudosNames" })
+    gameAction<{ names: string[]; given: string[] }>(db, { action: "kudosNames" })
       .then((r) => {
         setNames(r.names);
-        setLeft(r.left);
+        setGiven(r.given);
       })
       .catch((e) => setMsg({ ok: false, text: e.message }));
   }, [db]);
@@ -34,10 +34,10 @@ function Peukut({ db }: { db: Backend }) {
 
   return (
     <Screen back>
-      <h1 className="mb-1 text-4xl font-black">💛 Tonttupeukut</h1>
+      <PageTitle icon="peukut">Piilokiitos</PageTitle>
       <p className="mb-4 opacity-80">
-        Anna nimetön peukku jollekulle, joka on ilahduttanut sinua tänä vuonna. Saaja ei näe, keneltä peukku tuli. Voit antaa {KUDOS_MAX} peukkua, yhden
-        kullekin. Eniten peukkuja saanut palkitaan maanantaina lämpimimpänä tonttuna!
+        Lähetä piilokiitos jollekulle, joka on ilahduttanut sinua tänä vuonna. Saaja ei näe, keneltä kiitos tuli. Piilokiitoksia saa jakaa niin monelle
+        kuin haluaa, yhden kullekin. Eniten piilokiitoksia saanut palkitaan maanantaina lämpimimpänä tonttuna!
       </p>
       <form
         className="mb-5 flex flex-col gap-3 rounded-3xl bg-white/10 p-4"
@@ -46,9 +46,9 @@ function Peukut({ db }: { db: Backend }) {
           setBusy(true);
           setMsg(null);
           try {
-            const r = await gameAction<{ left: number }>(db, { action: "kudos", realName: to, msg: text });
-            setLeft(r.left);
-            setMsg({ ok: true, text: `Peukku lähetetty henkilölle ${to} 💛` });
+            await gameAction(db, { action: "kudos", realName: to, msg: text });
+            setGiven((g) => [...g, to]);
+            setMsg({ ok: true, text: `Piilokiitos lähetetty henkilölle ${to} 💛` });
             setTo("");
             setText("");
           } catch (er: any) {
@@ -60,8 +60,8 @@ function Peukut({ db }: { db: Backend }) {
         <select value={to} onChange={(e) => setTo(e.target.value)} className="rounded-xl px-3 py-3 text-lg text-yotaivas">
           <option value="">Kenelle?</option>
           {names.map((n) => (
-            <option key={n} value={n}>
-              {n}
+            <option key={n} value={n} disabled={given.includes(n)}>
+              {given.includes(n) ? `💛 ${n} (annettu)` : n}
             </option>
           ))}
         </select>
@@ -73,12 +73,12 @@ function Peukut({ db }: { db: Backend }) {
           rows={2}
           className="rounded-xl px-4 py-3 text-lg text-yotaivas"
         />
-        <button disabled={busy || !to || left === 0} className="rounded-2xl bg-hilla py-3 text-lg font-bold disabled:opacity-40">
-          Lähetä peukku {left !== null && `(${left} jäljellä)`}
+        <button disabled={busy || !to} className="rounded-2xl bg-hilla py-3 text-lg font-bold disabled:opacity-40">
+          Lähetä piilokiitos {given.length > 0 && `(annettu ${given.length})`}
         </button>
       </form>
       {msg && <p className={cn("mb-4 rounded-xl p-3", msg.ok ? "bg-metsa" : "bg-puolukka/80")}>{msg.text}</p>}
-      <h2 className="mb-2 font-bold">Saamasi peukut: {list.length}</h2>
+      <h2 className="mb-2 font-bold">Saamasi piilokiitokset: {list.length}</h2>
       <div className="flex flex-col gap-2">
         {list.map((k) => (
           <div key={k.at} className="rounded-2xl bg-white/10 px-4 py-3">

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { EventBanner, JailScreen, JoinGate, Screen, Spinner, useMyTimeout } from "@/components/games/common";
 import { gameAction } from "@/lib/games/client";
 import type { Backend } from "@/lib/show/backend";
-import { KIND_EMOJI, type PuzzleView } from "@/lib/games/pulmat";
+import { type PuzzleView } from "@/lib/games/pulmat";
 import { fmt } from "@/lib/games/leaderboard";
+import { HeroIcon, Icon, PageTitle } from "@/components/brand/icons";
 import { cn } from "@/lib/utils";
 
 export default function PulmatPage() {
@@ -54,7 +55,7 @@ function Pulmat({ db }: { db: Backend }) {
 
   return (
     <Screen back>
-      <h1 className="text-4xl font-black">🧩 Joulupulmat</h1>
+      <PageTitle icon="pulmat">Joulupulmat</PageTitle>
       <p className="mb-3 opacity-80">
         Arvoituksia, salakirjoituksia, päättelyä ja Oulu-tietoutta. Pulmat avautuvat yksi kerrallaan. Vihje puolittaa pisteet, ja luovuttamalla näet
         vastauksen mutta et saa pisteitä.
@@ -78,13 +79,17 @@ function Pulmat({ db }: { db: Backend }) {
         <div key={cur.id + shake} className={cn("mb-5 rounded-3xl bg-kanerva/50 p-5", shake > 0 && "animate-[shake_0.4s]")}>
           <div className="mb-1 flex items-center justify-between text-sm opacity-80">
             <span>
-              {KIND_EMOJI[cur.kind] || "🧩"} Pulma {cur.n}/{data.total} · {cur.kind}
+              Pulma {cur.n}/{data.total} · {cur.kind}
             </span>
             <span className="font-bold">{cur.hint ? `${cur.points / 2} p (vihje käytetty)` : `${cur.points} p`}</span>
           </div>
           <h2 className="mb-2 text-2xl font-black">{cur.title}</h2>
           <p className="mb-4 whitespace-pre-line text-lg leading-snug">{cur.text}</p>
-          {cur.hint && <p className="mb-4 rounded-xl bg-white/10 p-3">💡 {cur.hint}</p>}
+          {cur.hint && (
+            <p className="mb-4 flex gap-2 rounded-xl bg-white/10 p-3">
+              <Icon name="vihje" className="mt-0.5 text-jakala" /> {cur.hint}
+            </p>
+          )}
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -127,7 +132,7 @@ function Pulmat({ db }: { db: Backend }) {
                 }
                 className="flex-1 rounded-xl bg-white/15 py-2 font-semibold"
               >
-                💡 Vihje
+                <Icon name="vihje" className="mr-1 inline h-4 w-4" /> Vihje
               </button>
             )}
             <button
@@ -142,18 +147,21 @@ function Pulmat({ db }: { db: Backend }) {
               }
               className="flex-1 rounded-xl bg-white/10 py-2 text-sm opacity-80"
             >
-              🏳️ Luovuta
+              <Icon name="luovuta" className="mr-1 inline h-4 w-4" /> Luovuta
             </button>
           </div>
-          {data.total - cur.n > 0 && <div className="mt-3 text-center text-sm opacity-60">🔒 Vielä {data.total - cur.n} pulmaa jäljellä</div>}
+          {data.total - cur.n > 0 && <div className="mt-3 flex items-center justify-center gap-1.5 text-sm opacity-60">
+              <Icon name="lukko" className="h-4 w-4" /> Vielä {data.total - cur.n} pulmaa jäljellä
+            </div>}
         </div>
       ) : (
         <div className="mb-5 rounded-3xl bg-metsa p-6 text-center">
-          <div className="text-6xl">🏁</div>
+          <HeroIcon name="tulokset" className="mb-2 bg-white/20" />
           <div className="text-2xl font-black">Koko sarja käyty läpi!</div>
           <div className="opacity-85">
             Ratkaisit {solved}/{data.total} pulmaa ja sait {fmt(earned)} p.
           </div>
+          <div className="mt-3 text-sm opacity-70">Psst… pulmamestari ansaitsee lämmikettä. Kirjoita chattiin /glögi</div>
         </div>
       )}
 
@@ -164,7 +172,7 @@ function Pulmat({ db }: { db: Backend }) {
           <h2 className="font-bold">Aiemmat pulmat</h2>
           {past.map((p) => (
             <div key={p.id} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3">
-              <span className="text-xl">{p.status === "solved" ? "✅" : "🏳️"}</span>
+              <Icon name={p.status === "solved" ? "valmis" : "luovuta"} className={p.status === "solved" ? "text-jakala" : "opacity-60"} />
               <span className="flex-1">
                 <b>{p.title}</b>
                 <span className="block text-sm opacity-70">Vastaus: {p.answer}</span>

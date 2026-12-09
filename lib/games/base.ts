@@ -10,7 +10,13 @@ export interface Store {
   local?: boolean;
 }
 
-export const SCORES_LOCK_AT = Date.parse(process.env.NEXT_PUBLIC_SCORES_LOCK_AT || "2026-12-14T00:00:00+02:00");
+export const SCORES_LOCK_AT = Date.parse(process.env.NEXT_PUBLIC_SCORES_LOCK_AT || "2026-12-11T23:59:00+02:00");
+
+/**
+ * Päävalikko (muut pelit) avautuu vasta show-pelin jälkeen: gate/menuOpen = true.
+ * Show-ajuri asettaa sen finaalissa, ja juontaja voi avata/sulkea sen käsin.
+ */
+export const GATE_PATH = "gate";
 
 export class GameError extends Error {}
 

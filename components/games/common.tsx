@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
@@ -7,18 +6,22 @@ import { gameAction } from "@/lib/games/client";
 import { NICK_MAX, handleOf, type Profile } from "@/lib/games/names";
 import { activeEvent, type HostEvent } from "@/lib/games/market";
 import { cn } from "@/lib/utils";
+import { HeroIcon, Icon } from "@/components/brand/icons";
+import { BottomNav } from "./bottom-nav";
 
+/** Pelaajan sivun runko. back = sivu kuuluu päävalikon alle: näytetään alanavigaatio. */
 export function Screen({ children, back }: { children: React.ReactNode; back?: boolean }) {
   return (
     <div className="show-bg flex min-h-[100dvh] w-full flex-col text-white">
-      {back && (
-        <div className="px-4 pt-3">
-          <Link href="/" className="text-sm text-jakala">
-            ← Etusivulle
-          </Link>
-        </div>
-      )}
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-6 pt-3">{children}</main>
+      <main
+        className={cn(
+          "mx-auto flex w-full max-w-lg flex-1 flex-col px-4",
+          back ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]" : "pb-6 pt-3"
+        )}
+      >
+        {children}
+      </main>
+      {back && <BottomNav />}
     </div>
   );
 }
@@ -41,6 +44,7 @@ export function JoinGate({
 }) {
   const { db, error } = useBackend();
   const me = useValue<Profile>(db, db ? `profiles/${db.uid}` : null);
+  const menuOpen = useMenuOpen(db);
   if (error) return <Screen back={back}>Yhteysvirhe: {error}</Screen>;
   if (!db || me === undefined)
     return (
@@ -48,8 +52,46 @@ export function JoinGate({
         <Spinner />
       </Screen>
     );
+  if (menuOpen === undefined)
+    return (
+      <Screen back={back}>
+        <Spinner />
+      </Screen>
+    );
+  if (!menuOpen) return <ShowFirst db={db} registered={!!me} />;
   if (!me) return <JoinForm db={db} />;
   return <>{children({ db, me })}</>;
+}
+
+/** Onko päävalikko auki (show-peli ohi)? undefined = ladataan. */
+export function useMenuOpen(db: Backend | null) {
+  const v = useValue<boolean>(db, db ? "gate/menuOpen" : null);
+  return v === undefined ? undefined : !!v;
+}
+
+/** Ennen show-pelin loppua kaikki ohjataan show-peliin, jossa myös rekisteröidytään. */
+function ShowFirst({ db, registered }: { db: Backend; registered: boolean }) {
+  const href = `/pelaa${db.kind === "local" ? "?local=1" : ""}`;
+  useEffect(() => {
+    const t = setTimeout(() => window.location.replace(href), 2500);
+    return () => clearTimeout(t);
+  }, [href]);
+  return (
+    <Screen>
+      <div className="flex flex-1 flex-col items-center justify-center text-center">
+        <HeroIcon name="show" className="bg-hilla" />
+        <h1 className="mt-4 text-3xl font-black">Ilta alkaa show-pelillä!</h1>
+        <p className="mt-2 max-w-xs opacity-85">
+          {registered
+            ? "Olet jo mukana. Päävalikko ja muut pelit aukeavat, kun show-peli on ohi."
+            : "Liity show-peliin ja valitse salainen nimimerkkisi. Päävalikko ja muut pelit aukeavat, kun show on ohi."}
+        </p>
+        <a href={href} className="mt-6 rounded-full bg-hilla px-8 py-4 text-lg font-black">
+          Show-peliin →
+        </a>
+      </div>
+    </Screen>
+  );
 }
 
 export function JoinForm({ db }: { db: Backend }) {
@@ -156,7 +198,7 @@ export function feedText(f: FeedItem, nameOf: NameOf) {
   return f.text.replace(/\{(\d+)\}/g, (_, i) => nameOf(f.uids?.[Number(i)]));
 }
 
-/** Oma jäähy: palauttaa jäljellä olevan ajan ja tökkääjän nimen, tai null. */
+/** Oma saldovapaa: palauttaa jäljellä olevan ajan ja tökkääjän nimen, tai null. */
 export function useMyTimeout(db: Backend | null) {
   const t = useValue<{ until: number; by: string }>(db, db ? `market/timeouts/${db.uid}` : null);
   const by = useValue<string>(db, db && t?.by ? `known/${db.uid}/${t.by}` : null);
@@ -180,19 +222,20 @@ export function EventBanner({ db, big }: { db: Backend | null; big?: boolean }) 
     <div
       className={cn(
         "rounded-3xl text-center font-black",
-        ev.type === "tupla" ? "animate-pulse bg-jakala text-yotaivas" : "bg-sky-700",
+        ev.type === "tupla" ? "animate-pulse bg-jakala text-yotaivas" : "bg-perameri",
         big ? "px-8 py-4 text-4xl" : "mb-4 px-4 py-3 text-xl"
       )}
     >
-      {ev.type === "tupla" ? "⚡ TUPLAPISTEET" : "🕊️ JOULURAUHA"} {fmtMs(ev.remaining)}
+      <Icon name={ev.type === "tupla" ? "tupla" : "rauha"} className="mr-1.5 inline h-5 w-5 -translate-y-0.5" />
+      {ev.type === "tupla" ? "TUPLAPISTEET" : "JOULURAUHA"} {fmtMs(ev.remaining)}
       <div className={cn("font-semibold opacity-80", big ? "text-2xl" : "text-sm")}>
-        {ev.type === "tupla" ? "Soolo, kaksintaistelut, tontut, tehtävät ja pulmat tuplana!" : "Ei tökkäyksiä eikä vetoja"}
+        {ev.type === "tupla" ? "Tontut, salaiset tehtävät ja pulmat tuplana!" : "Ei tökkäyksiä eikä vetoja"}
       </div>
     </div>
   );
 }
 
-/** Henkilökohtaiset viestit (tökkäykset, peukut, vihjeet) */
+/** Henkilökohtaiset viestit (tökkäykset, piilokiitokset, vihjeet) */
 export function Inbox({ db, limit = 5 }: { db: Backend; limit?: number }) {
   const items = useValue<Record<string, { at: number; text: string }>>(db, `inbox/${db.uid}`);
   const list = Object.values(items || {})
@@ -201,7 +244,9 @@ export function Inbox({ db, limit = 5 }: { db: Backend; limit?: number }) {
   if (!list.length) return null;
   return (
     <div className="mb-5 rounded-3xl bg-white/10 p-4">
-      <div className="mb-2 text-sm uppercase tracking-widest opacity-60">📬 Viestit</div>
+      <div className="mb-2 flex items-center gap-1.5 text-sm uppercase tracking-widest opacity-60">
+        <Icon name="viestit" className="h-4 w-4" /> Viestit
+      </div>
       <div className="flex flex-col gap-2">
         {list.map((m) => (
           <div key={m.at + m.text} className="leading-snug">
@@ -222,10 +267,10 @@ export function fmtMs(ms: number) {
 export function JailScreen({ remaining, by }: { remaining: number; by: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-      <div className="text-7xl">🥶</div>
-      <div className="text-3xl font-black">Olet jäähyllä!</div>
+      <HeroIcon name="saldovapaa" className="bg-perameri" />
+      <div className="text-3xl font-black">Olet saldovapaalla!</div>
       <div className="text-6xl font-black tabular-nums text-hilla">{fmtMs(remaining)}</div>
-      <div className="opacity-80">Tökkääjä: {by}. Et voi pelata etkä käydä kauppaa ennen kuin jäähy päättyy.</div>
+      <div className="opacity-80">Tökkääjä: {by}. Et voi pelata etkä käydä kauppaa ennen kuin saldovapaa päättyy. Saldotunnit on pidettävä, vaikka töitä olisi kuinka paljon.</div>
     </div>
   );
 }

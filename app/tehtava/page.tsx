@@ -5,8 +5,9 @@ import { EventBanner, JailScreen, JoinGate, Screen, useMyTimeout, useNames } fro
 import { gameAction } from "@/lib/games/client";
 import { useValue } from "@/lib/show/hooks";
 import type { Backend } from "@/lib/show/backend";
-import { MISSION_FIND, MISSION_FOUND, type Mission } from "@/lib/games/social";
+import { MISSION_FIND, MISSION_FOUND, MISSION_FULL_COUNT, MISSION_LATER, missionPoints, type Mission } from "@/lib/games/social";
 import type { Profile } from "@/lib/games/names";
+import { PageTitle } from "@/components/brand/icons";
 import { cn } from "@/lib/utils";
 
 export default function TehtavaPage() {
@@ -41,9 +42,9 @@ function Tehtava({ db, me }: { db: Backend; me: Profile }) {
 
   return (
     <Screen back>
-      <h1 className="mb-1 text-4xl font-black">🎯 Salainen tehtävä</h1>
+      <PageTitle icon="tehtava">Salainen tehtävä</PageTitle>
       <p className="mb-4 opacity-80">
-        Etsi kohteesi vihjeen avulla, mene juttelemaan ja pyydä häneltä hänen salainen koodinsa. Saat {MISSION_FIND} p ja kohteesi {MISSION_FOUND} p,
+        Etsi kohteesi vihjeen avulla, mene juttelemaan ja pyydä häneltä hänen salainen koodinsa. Saat {MISSION_FIND} p (viidestä ensimmäisestä, sen jälkeen {MISSION_LATER} p) ja kohteesi {MISSION_FOUND} p,
         ja opitte toistenne nimimerkit. Sen jälkeen saat uuden kohteen.
       </p>
       <EventBanner db={db} />
@@ -88,7 +89,12 @@ function Tehtava({ db, me }: { db: Backend; me: Profile }) {
           ) : (
             <div className="py-2 text-lg">Ei uusia kohteita juuri nyt. Palaa myöhemmin, kun pelaajia tulee lisää!</div>
           )}
-          {foundCount > 0 && <div className="mt-3 text-sm opacity-80">Löydetty: {foundCount}</div>}
+          {foundCount > 0 && (
+            <div className="mt-3 text-sm opacity-80">
+              Löydetty: {foundCount} · seuraavasta {missionPoints(foundCount)} p
+              {foundCount < MISSION_FULL_COUNT && ` (täysiä löytöjä jäljellä ${MISSION_FULL_COUNT - foundCount})`}
+            </div>
+          )}
         </div>
       )}
 

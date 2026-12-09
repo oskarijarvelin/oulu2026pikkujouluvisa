@@ -27,11 +27,24 @@ body,
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
+/* Oulu2026-ilme: tasainen Yötaivas-pinta ja tunnistemuoto ohuena linjaelementtinä
+   (brändikirja 4.3 "linjaelementtinä väritaustan päällä"). Muodot asettuvat nurkkiin
+   ja leikkautuvat reunasta (4.4). Väreinä vain Yötaivas ja Jäkälä-linja. */
 .show-bg {
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(69, 66, 217, 0.45), transparent 55%),
-    radial-gradient(ellipse at 90% 100%, rgba(20, 80, 46, 0.55), transparent 55%),
-    #001836;
+  background-color: #002350;
+  background-image: url("/brand/muoto-a.svg"), url("/brand/muoto-b.svg");
+  background-repeat: no-repeat;
+  /* 6×8-ruudukon muoto: leveys 3/4 korkeudesta */
+  background-size: auto 92vmin, auto 70vmin;
+  background-position: right -22vmin top -16vmin, left -17vmin bottom -14vmin;
+  background-attachment: fixed;
+}
+@media (max-width: 640px) {
+  /* Puhelimessa muodot enemmän nurkkiin, ettei linja kulje tekstien päältä */
+  .show-bg {
+    background-size: auto 90vmin, auto 72vmin;
+    background-position: right -38vmin top -30vmin, left -30vmin bottom -20vmin;
+  }
 }
 
 @keyframes shake {

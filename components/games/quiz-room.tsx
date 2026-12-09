@@ -6,8 +6,9 @@ import type { Backend } from "@/lib/show/backend";
 import { useNow, useValue } from "@/lib/show/hooks";
 import { COLORS, SHAPES } from "@/lib/show/types";
 import { gameAction } from "@/lib/games/client";
-import { HAASTE_COUNTED, HAASTE_MAX_PLAYERS, WIN_BONUS, type RoomPublic } from "@/lib/games/logic";
+import { HAASTE_COUNTED, HAASTE_MAX_PLAYERS, HAASTE_SCORED_GAMES, WIN_BONUS, type RoomPublic } from "@/lib/games/logic";
 import { cn } from "@/lib/utils";
+import { PageTitle } from "@/components/brand/icons";
 import { JailScreen, Spinner, useMyTimeout } from "./common";
 
 export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew?: () => void }) {
@@ -16,6 +17,8 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ i: number; c: number } | null>(null);
   const jail = useMyTimeout(db);
+  const myDuels = useValue<Record<string, number>>(db, `history/${db.uid}/haaste`);
+  const duelsPlayed = myDuels ? Object.keys(myDuels).length : 0;
 
   const act = async (a: Parameters<typeof gameAction>[1]) => {
     setError(null);
@@ -57,7 +60,7 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
     const share = typeof window !== "undefined" ? `${window.location.origin}/haaste?koodi=${code}` : "";
     return (
       <div className="flex flex-1 flex-col gap-5">
-        <h1 className="text-3xl font-black">⚔️ Kaksintaistelu</h1>
+        <PageTitle icon="haaste">Kaksintaistelu</PageTitle>
         <div className="rounded-3xl bg-white/10 p-5 text-center">
           <div className="text-sm uppercase tracking-widest opacity-70">Huoneen koodi</div>
           <div className="text-7xl font-black tracking-[0.2em] text-hilla tabular-nums">{code}</div>
@@ -91,8 +94,15 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
           </div>
         </div>
         <div className="text-sm opacity-70">
-          {room.qCount} kysymystä, nopeus palkitaan. Voittaja saa +{WIN_BONUS} bonuksen. Tulostauluun lasketaan {HAASTE_COUNTED} parasta kaksintaisteluasi.
+          {room.qCount} kysymystä, nopeus palkitaan. Voittaja saa +{WIN_BONUS} bonuksen, jos jokainen pelaaja sai pisteitä. Tulostauluun lasketaan {HAASTE_COUNTED} parasta {HAASTE_SCORED_GAMES} ensimmäisestä kaksintaistelustasi.
         </div>
+        {room.mode === "haaste" && (
+          <div className={cn("rounded-2xl px-4 py-3 text-sm", duelsPlayed >= HAASTE_SCORED_GAMES ? "bg-jakala/90 font-semibold text-yotaivas" : "bg-white/10")}>
+            {duelsPlayed >= HAASTE_SCORED_GAMES
+              ? `Olet pelannut jo ${HAASTE_SCORED_GAMES} kaksintaistelua, joten tämä on harjoituspeli: pisteet eivät muuta tulostaulua. Vastustajillesi peli voi silti laskea.`
+              : `Pisteitä tuottavia kaksintaisteluja jäljellä: ${HAASTE_SCORED_GAMES - duelsPlayed}/${HAASTE_SCORED_GAMES}`}
+          </div>
+        )}
         {error && <p className="rounded-xl bg-puolukka/80 p-3">{error}</p>}
         <div className="mt-auto flex flex-col gap-3">
           {isCreator ? (
@@ -134,6 +144,9 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
             {room.mode === "soolo" ? `${mine?.total ?? 0} pistettä` : won ? "Voitit!" : "Hyvä yritys!"}
           </h1>
           {room.mode === "soolo" && <p className="mt-2 opacity-75">Pisteet on lisätty tulostauluun.</p>}
+          {room.mode === "haaste" && mine?.practice && (
+            <p className="mt-2 opacity-75">Harjoituspeli: {HAASTE_SCORED_GAMES} kaksintaistelun kiintiösi on täynnä, joten tulostaulu ei muuttunut.</p>
+          )}
         </div>
         {room.mode === "haaste" && (
           <div className="flex flex-col gap-2">
@@ -256,7 +269,7 @@ export function QuizRoom({ db, code, onNew }: { db: Backend; code: string; onNew
       <div className="mt-4 min-h-[88px]">
         {reveal ? (
           <div className="flex flex-col gap-2">
-            <div className={cn("text-center text-2xl font-black", me.last?.correct ? "text-green-300" : "text-red-300")}>
+            <div className={cn("rounded-2xl py-2 text-center text-2xl font-black", me.last?.correct ? "bg-metsa" : "bg-puolukka")}>
               {me.last?.correct ? `Oikein! +${me.last.points}` : "Ei pisteitä"}
             </div>
             {room.mode === "haaste" && (

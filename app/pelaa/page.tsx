@@ -5,7 +5,7 @@ import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import type { Answer, Player, PlayerScore, PublicQuestion, Reveal, ShowState } from "@/lib/show/types";
 import { COLORS, SHAPES } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
-import { JailScreen, JoinForm, useMyTimeout } from "@/components/games/common";
+import { JailScreen, JoinForm, useMenuOpen, useMyTimeout } from "@/components/games/common";
 import type { Profile } from "@/lib/games/names";
 
 export default function PelaaPage() {
@@ -18,6 +18,7 @@ export default function PelaaPage() {
   const myAnswer = useValue<Answer>(db, db && state?.qid ? `show/answers/${state.qid}/${db.uid}` : null);
   const now = useNow(db, 250);
   const jail = useMyTimeout(db);
+  const menuOpen = useMenuOpen(db);
 
   if (error) return <Shell>Yhteysvirhe: {error}</Shell>;
   if (!db || me === undefined) return <Shell><Spinner /></Shell>;
@@ -52,7 +53,7 @@ export default function PelaaPage() {
           >
             {jail && phase !== "final" && <JailScreen remaining={jail.remaining} by={jail.by} />}
             {!jail && phase === "lobby" && (
-              <Message big="Olet mukana! 🎄" small="Peli alkaa pian. Katso isoa näyttöä." />
+              <Message big="Olet mukana! 🎄" small="Peli alkaa pian" />
             )}
             {!jail && phase === "round" && <Message big={state?.roundTitle || ""} small={state?.roundSubtitle || "Valmistaudu!"} />}
             {!jail && live && myAnswer && <Message big="Vastaus lähetetty ✔︎" small="Odotetaan muita…" />}
@@ -73,8 +74,16 @@ export default function PelaaPage() {
             {phase === "final" && (
               <Message
                 big={myScore ? `${myScore.rank}. sija 🎉` : "Kiitos pelistä!"}
-                small="Show päättyi. Illan muut pelit kerryttävät vielä pisteitä. Palkinnot jaetaan maanantaina!"
+                small="Päävalikko on nyt auki: muita pelejä voi pelata tänään klo 23.59 asti."
               />
+            )}
+            {menuOpen && (
+              <a
+                href={`/${db.kind === "local" ? "?local=1" : ""}`}
+                className="mx-auto mt-2 rounded-full bg-hilla px-8 py-4 text-center text-lg font-black"
+              >
+                Päävalikkoon →
+              </a>
             )}
           </motion.div>
         </AnimatePresence>
