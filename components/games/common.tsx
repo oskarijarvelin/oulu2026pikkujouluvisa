@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import { gameAction } from "@/lib/games/client";
-import { NICK_MAX, NICK_MIN, handleOf, type Profile } from "@/lib/games/names";
+import { NICK_MAX, NICK_MIN, handleOf, shortName, type Profile } from "@/lib/games/names";
 import { activeEvent, type HostEvent } from "@/lib/games/market";
 import { cn } from "@/lib/utils";
 import { HeroIcon, Icon } from "@/components/brand/icons";
@@ -102,7 +102,7 @@ export function JoinForm({ db }: { db: Backend }) {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
     const saved = localStorage.getItem("playerName");
-    if (saved) setRealName(saved.slice(0, 40));
+    if (saved) setRealName(shortName(saved));
   }, []);
   return (
     <Screen>
@@ -112,7 +112,7 @@ export function JoinForm({ db }: { db: Backend }) {
           e.preventDefault();
           setBusy(true);
           setErr(null);
-          localStorage.setItem("playerName", realName.trim());
+          localStorage.setItem("playerName", shortName(realName));
           try {
             await gameAction(db, { action: "register", nick, realName, hint });
           } catch (er: any) {
@@ -124,7 +124,8 @@ export function JoinForm({ db }: { db: Backend }) {
         <div className="text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026</div>
         <h1 className="text-4xl font-black">Pikkujouluvisa</h1>
         <p className="opacity-85">
-          Pelaat koko illan <b>salaisella nimimerkillä</b>. Muut näkevät sen vain, jos nouset top-10:een tai paljastat sen itse. 🤫
+          Pelaat koko illan <b>salaisella nimimerkillä</b>. Jos tiedät kollegan nimimerkin, voit heittää kapuloita hänen rattaisiinsa, joten
+          varjele omaasi! 🤫
         </p>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-semibold">Salainen nimimerkki</span>
@@ -138,22 +139,23 @@ export function JoinForm({ db }: { db: Backend }) {
             placeholder="esim. Kuusenkerkkä"
           />
           <span id="help-nick" className="text-xs leading-snug opacity-70">
-            Keksi hauska nimi, jolla pelaat koko illan ({NICK_MIN}–{NICK_MAX} merkkiä). Älä käytä omaa nimeäsi äläkä kerro nimimerkkiä muille: joka
-            tietää sen, voi tökätä sinut 15 minuutin saldovapaalle.
+            Keksi hauska nimi, jolla pelaat koko illan ({NICK_MIN}–{NICK_MAX} merkkiä). Älä käytä omaa nimeäsi äläkä kerro nimimerkkiä muille.
           </span>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">Oikea nimesi</span>
+          <span className="text-sm font-semibold">Etunimesi ja sukunimen alkukirjain</span>
           <input
             aria-describedby="help-name"
             maxLength={40}
+            autoComplete="off"
             value={realName}
             onChange={(e) => setRealName(e.target.value)}
             className="rounded-2xl px-5 py-3 text-xl text-yotaivas"
-            placeholder="Etunimi Sukunimi"
+            placeholder="esim. Maija M."
           />
           <span id="help-name" className="text-xs leading-snug opacity-70">
-            Juontaja tarvitsee sen palkintojen jakamiseen. Muut eivät näe sitä nimimerkkisi yhteydessä.
+            Juontaja tarvitsee sen palkintojen jakamiseen. Muut eivät näe sitä nimimerkkisi yhteydessä. Sukunimestä tallennetaan vain
+            alkukirjain.
           </span>
         </label>
         <label className="flex flex-col gap-1">
