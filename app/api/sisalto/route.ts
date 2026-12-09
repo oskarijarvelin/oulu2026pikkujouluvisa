@@ -31,6 +31,7 @@ export async function PUT(req: Request) {
   const file = body?.file as FileKey;
   if (!FILES.includes(file)) return NextResponse.json({ error: "Tuntematon tiedosto" }, { status: 400 });
   const problems = validate(file, body.data);
+  if (file === "show") problems.push(...(await missingMedia(body.data)));
   if (problems.length) return NextResponse.json({ error: problems.slice(0, 8).join("\n") }, { status: 400 });
 
   await fs.writeFile(path.join(dir(), `${file}.json`), pretty(body.data) + "\n", "utf8");
@@ -66,6 +67,20 @@ function pretty(v: unknown, indent = ""): string {
 }
 
 // ---------------- Tarkistukset ----------------
+
+/** Show-kysymysten kuvat ja äänet pitää löytyä public-kansiosta */
+async function missingMedia(d: any) {
+  const out: string[] = [];
+  for (const [ri, r] of (d?.rounds || []).entries())
+    for (const [qi, q] of (r.questions || []).entries())
+      for (const p of [q.image, q.audio].filter(Boolean)) {
+        const ok = typeof p === "string" && p.startsWith("/") && !p.includes("..");
+        const exists = ok && (await fs.stat(path.join(process.cwd(), "public", p)).then(() => true, () => false));
+        if (!exists) out.push(`Kierros ${ri + 1}, kysymys ${qi + 1}: tiedostoa ${p} ei löydy`);
+      }
+  return out;
+}
+
 
 const str = (v: unknown) => typeof v === "string" && v.trim().length > 0;
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
