@@ -1,9 +1,11 @@
 import type { IconName } from "@/components/brand/icons";
+// Sisällön määrät (pelkät luvut, ei vastauksia). Sisältösivu /sisalto päivittää tiedoston tallennettaessa.
+import counts from "@/content/counts.json";
 // Pelillistys: tasot ja saavutukset etusivulle. Puhtaasti näyttöä varten,
 // ei vaikuta pisteisiin.
 
 /** Joulupulmien määrä (content/pulmat.json). content.ts varoittaa jos ero. */
-export const PULMAT_TOTAL = 13;
+export const PULMAT_TOTAL = counts.pulmat;
 
 export const LEVELS: { at: number; title: string; emoji: string; icon: IconName }[] = [
   { at: 0, title: "Tonttuharjoittelija", emoji: "🧦", icon: "kipina" },
@@ -25,8 +27,8 @@ export function levelOf(points: number) {
 }
 
 /** Sanapajan sanamäärät (content/sanat.json). content.ts varoittaa jos ero. Vastauksia ei tuoda selaimeen. */
-export const SANAT_SEKOITUS_TOTAL = 12;
-export const SANAT_HAKU_TOTAL = 12;
+export const SANAT_SEKOITUS_TOTAL = counts.sekoitus;
+export const SANAT_HAKU_TOTAL = counts.haku;
 export const SANAT_TOTAL = SANAT_SEKOITUS_TOTAL + SANAT_HAKU_TOTAL;
 
 export interface ProgressInput {
