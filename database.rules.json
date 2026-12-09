@@ -1,0 +1,165 @@
+{
+  "rules": {
+    "quizzes": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      "$playerKey": {
+        ".write": "auth != null"
+      }
+    },
+    "config": {
+      ".read": false,
+      ".write": false
+    },
+    "gate": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "hosts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "root.child('config/hostKey').exists() && newData.val() === root.child('config/hostKey').val()"
+      }
+    },
+    "private": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "players": {
+      ".read": "auth != null"
+    },
+    "show": {
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "state": {
+        ".read": "auth != null"
+      },
+      "question": {
+        ".read": "auth != null"
+      },
+      "reveal": {
+        ".read": "auth != null"
+      },
+      "scores": {
+        ".read": "auth != null"
+      },
+      "driver": {
+        ".read": "auth != null"
+      },
+      "control": {
+        ".read": "auth != null"
+      },
+      "answers": {
+        ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+        "$qid": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('show/state/phase').val() === 'question' && root.child('show/state/qid').val() === $qid && now <= root.child('show/state/startedAt').val() + root.child('show/state/durationMs').val() + 1500 && !(root.child('market/timeouts').child(auth.uid).child('until').val() > now)",
+            ".validate": "newData.hasChildren(['v', 'at']) && newData.child('at').val() === now"
+          }
+        }
+      }
+    },
+    "scores": {
+      ".read": "auth != null",
+      "$uid": {
+        "show": {
+          ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+        }
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && data.child('players').child(auth.uid).exists()"
+      }
+    },
+    "soloRoom": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "history": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "feed": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "market": {
+      ".read": "auth != null"
+    },
+    "marketConfig": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "profiles": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "top10": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "revealed": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()"
+    },
+    "known": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "inbox": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "missions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "hunt": {
+      ".read": "auth != null"
+    },
+    "kudos": {
+      ".read": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "pulmat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "sanat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "salat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "chat": {
+      ".read": "auth != null"
+    },
+    "chatPrivate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "chatMute": {
+      ".read": "auth != null"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 608 808">
+  <!-- Oulu2026-tunnistemuoto linjaelementtinä (brändikirja 4.3), piirretty 40 pisteen ruudukon mukaan -->
+  <g fill="none" stroke="#D4D1C6" stroke-opacity="0.55" stroke-width="2.5" vector-effect="non-scaling-stroke" transform="rotate(180 300 400)">
+    <path d="M100,0 H500 A100,100 0 0 1 600,100 A100,100 0 0 1 500,200 A100,100 0 0 0 400,300 A100,100 0 0 1 300,400 H100 A100,100 0 0 1 0,300 V100 A100,100 0 0 1 100,0 Z"/>
+    <path d="M500,206 A94,94 0 0 1 594,300 V700 A94,94 0 0 1 406,700 A106,106 0 0 0 300,594 A94,94 0 0 1 206,500 A94,94 0 0 1 300,406 A106,106 0 0 0 406,300 A94,94 0 0 1 500,206 Z"/>
+    <path d="M0,500 A100,100 0 0 1 200,500 A100,100 0 0 0 300,600 A100,100 0 0 1 400,700 A100,100 0 0 1 300,800 H100 A100,100 0 0 1 0,700 Z"/>
+  </g>
+</svg>

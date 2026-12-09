@@ -1,317 +1,144 @@
 "use client";
-import MaxWidthWrapper from "@/components/atoms/max-width-wrapper";
-import Link from "next/link";
-import { useQuestionStore } from "@/store/quiz-store";
+import { BottomNav } from "@/components/games/bottom-nav";
+// Reaaliaikainen tulostaulu. Toimii puhelimessa ja isolla näytöllä (leveä asettelu + QR-koodi).
 import { useEffect, useState } from "react";
-import { MotionDiv } from "@/components/animated/motion-div";
+import { AnimatePresence, motion } from "framer-motion";
+import { useBackend, useNow, useValue } from "@/lib/show/hooks";
+import { buildRows, fmt, GAMES } from "@/lib/games/leaderboard";
+import { SCORES_LOCK_AT } from "@/lib/games/logic";
+import type { Player } from "@/lib/show/types";
+import { Qr, Snow } from "@/components/show/ui";
+import { EventBanner, feedText, useNames, type FeedItem } from "@/components/games/common";
 import { cn } from "@/lib/utils";
-import { initFirebase, ensureAuthenticated } from "@/lib/firebase";
-import { getDatabase, ref, onValue, off } from "firebase/database";
 
-const DECIMALS = 1;
-function formatPoints(value: number) {
-  if (!Number.isFinite(value)) return String(value);
-  if (Number.isInteger(value)) return String(value);
-  return value.toFixed(DECIMALS);
-}
-
-type LeaderboardRow = {
-  name: string;
-  total: number;
-  playedCount: number;
-  perQuiz: Record<string, number>;
-};
+const COLS = `3rem 1fr repeat(${GAMES.length}, 6rem) 7rem`;
 
 export default function Tulokset() {
-  const { fetchQuizzes, quizzes, selectedQuizz, hasCompleteAll, reset } =
-    useQuestionStore();
-
-  const [playerName, setPlayerName] = useState<string | null>(null);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardRow[]>([]);
-
+  const { db, error } = useBackend();
+  const players = useValue<Record<string, Player>>(db, "players");
+  const scores = useValue<Record<string, Record<string, number>>>(db, "scores");
+  const kauppa = useValue<Record<string, number>>(db, "market/kauppa");
+  const timeouts = useValue<Record<string, { until: number }>>(db, "market/timeouts");
+  const feed = useValue<Record<string, FeedItem>>(db, "feed");
+  const names = useNames(db);
+  const now = useNow(db, 1000);
+  const [wide, setWide] = useState(false);
   useEffect(() => {
-    fetchQuizzes();
-  }, [fetchQuizzes]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("playerName");
-    if (saved) setPlayerName(saved);
+    const mq = window.matchMedia("(min-width: 768px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
   }, []);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
 
-  // fallback builder from localStorage (keeps previous behavior)
-  const buildFromLocalStorage = () => {
-    const raw = localStorage.getItem("quizScores");
-    if (!raw) {
-      setLeaderboard([]);
-      return;
-    }
+  const rows = buildRows(players, scores, kauppa, names.nameOf).filter((r) => r.total > 0 || Object.keys(r.per).length > 0);
+  const feedItems = Object.values(feed || {})
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 8);
+  const locked = now > SCORES_LOCK_AT;
 
-    try {
-      const scoresObj = JSON.parse(raw || "{}");
-      const perPlayerPerQuiz: Record<string, Record<string, number>> = {};
-
-      Object.keys(scoresObj).forEach((quizTitle) => {
-        const attempts = Array.isArray(scoresObj[quizTitle])
-          ? scoresObj[quizTitle]
-          : [];
-        attempts.forEach((a: any) => {
-          const name =
-            a?.name ??
-            a?.player ??
-            a?.playerName ??
-            localStorage.getItem("playerName") ??
-            "Unknown";
-          const score = typeof a.score === "number" ? a.score : 0;
-          perPlayerPerQuiz[name] = perPlayerPerQuiz[name] || {};
-          perPlayerPerQuiz[name][quizTitle] = Math.max(
-            perPlayerPerQuiz[name][quizTitle] || 0,
-            score
-          );
-        });
-      });
-
-      const rows: LeaderboardRow[] = Object.keys(perPlayerPerQuiz).map(
-        (name) => {
-          const perQuiz = perPlayerPerQuiz[name];
-          const total = Object.values(perQuiz).reduce((s, v) => s + v, 0);
-          const playedCount = Object.keys(perQuiz).length;
-          return { name, total, playedCount, perQuiz };
-        }
-      );
-
-      rows.sort((a, b) => b.total - a.total || b.playedCount - a.playedCount);
-      setLeaderboard(rows);
-    } catch (e) {
-      setLeaderboard([]);
-    }
-  };
-
-  // Try to read leaderboard from Firebase Realtime Database with authentication; fall back to localStorage
-  useEffect(() => {
-    // init firebase app (uses NEXT_PUBLIC_ env vars)
-    (async () => {
-      try {
-        initFirebase();
-        
-        // Ensure user is authenticated before reading from database
-        await ensureAuthenticated();
-      } catch (e) {
-        // init or auth failed -> fallback immediately
-        buildFromLocalStorage();
-        return;
-      }
-
-      const db = getDatabase();
-      const leaderboardRef = ref(db, "leaderboard");
-
-      const unsubscribe = onValue(
-        leaderboardRef,
-        (snapshot) => {
-          const val = snapshot.val();
-          if (!val) {
-            // no data in firebase -> fallback to localStorage
-            buildFromLocalStorage();
-            return;
-          }
-
-          // Support both array and object shapes from DB
-          const rows: LeaderboardRow[] = [];
-
-          if (Array.isArray(val)) {
-            // array of rows { name, total, playedCount, perQuiz }
-            val.forEach((r: any) => {
-              if (!r) return;
-              rows.push({
-                name: r.name || "Unknown",
-                total: typeof r.total === "number" ? r.total : 0,
-                playedCount:
-                  typeof r.playedCount === "number"
-                    ? r.playedCount
-                    : r.perQuiz
-                      ? Object.keys(r.perQuiz).length
-                      : 0,
-                perQuiz: r.perQuiz || {},
-              });
-            });
-          } else if (typeof val === "object") {
-            // object keyed by player name or id
-            Object.entries(val).forEach(([key, v]) => {
-              const r = v as any;
-              // if val[key] already contains name/total/perQuiz, use it,
-              // otherwise key might be the player name and value is perQuiz
-              if (
-                r &&
-                (typeof r.total === "number" ||
-                  typeof r.playedCount === "number" ||
-                  r.perQuiz)
-              ) {
-                rows.push({
-                  name: r.name || key,
-                  total: typeof r.total === "number" ? r.total : 0,
-                  playedCount:
-                    typeof r.playedCount === "number"
-                      ? r.playedCount
-                      : r.perQuiz
-                        ? Object.keys(r.perQuiz).length
-                        : 0,
-                  perQuiz: r.perQuiz || {},
-                });
-              } else if (r && typeof r === "object") {
-                // treat r as perQuiz map
-                const perQuiz = r as Record<string, number>;
-                const total = Object.values(perQuiz).reduce(
-                  (s, v) => s + (typeof v === "number" ? v : 0),
-                  0
-                );
-                rows.push({
-                  name: key,
-                  total,
-                  playedCount: Object.keys(perQuiz).length,
-                  perQuiz,
-                });
-              } else {
-                // unknown shape -> skip
-              }
-            });
-          }
-
-          rows.sort((a, b) => b.total - a.total || b.playedCount - a.playedCount);
-          setLeaderboard(rows);
-        },
-        (err) => {
-          // read error -> fallback
-          console.error("Firebase leaderboard read failed:", err);
-          buildFromLocalStorage();
-        }
-      );
-
-      // cleanup
-      return () => {
-        try {
-          off(leaderboardRef);
-        } catch (e) {
-          // ignore
-        }
-      };
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizzes]);
-
-  const totalPossible = quizzes.reduce(
-    (sum, q) => sum + (q.questions?.length || 0),
-    0
-  );
+  if (error) return <div className="show-bg min-h-screen p-8 text-white">Yhteysvirhe: {error}</div>;
 
   return (
-    <MaxWidthWrapper
-      className={cn(
-        selectedQuizz && "xl:place-content-center",
-        "grid px-6 grid-cols-1 md:grid-cols-2 gap-10 xl:gap-20 lg:px-0 relative z-50 h-full"
-      )}
-    >
-      <MotionDiv
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col justify-center xs:gap-4 md:gap-10 lg:mt-28 xl:mt-0"
-      >
-        <p className="text-perameri dark:text-jakala">
-          <Link href="/">&larr; Takaisin visailemaan</Link>
-        </p>
-        <h1 className="xs:text-4xl md:text-5xl font-normal text-yotaivas dark:text-valkoinen xl:text-6xl 2xl:text-6xl">
-          <span className="xs:text-2xl md:text-3xl">
-            Oulu2026-pikkujouluvisan
-          </span>{" "}
-          <span className="font-bold my-1 uppercase">hall of fame</span>
-        </h1>
+    <div className="show-bg relative min-h-[100dvh] w-full text-white">
+      <Snow count={30} />
+      <div className="relative z-10 mx-auto flex max-w-[1600px] gap-8 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-6 lg:px-10 lg:py-10">
+        <div className="min-w-0 flex-1">
+          <div className="mt-2 text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026 · Pikkujouluvisa</div>
+          <h1 className="mb-1 text-4xl font-black lg:text-6xl">Tulostaulu</h1>
+          <p className="mb-6 opacity-70 lg:text-xl">
+            {locked
+              ? "Pisteet on lukittu. Palkinnot jaetaan maanantaina!"
+              : `Päivittyy reaaliajassa · pisteet lukitaan ${new Date(SCORES_LOCK_AT).toLocaleString("fi-FI", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}`}
+          </p>
 
-        {/* Leaderboard */}
-        <div className="mt-6 w-full">
-          {leaderboard.length === 0 ? (
-            <div className="p-4 rounded-xl bg-valkoinen dark:bg-perameri text-yotaivas dark:text-valkoinen">
-              Ei vielä tuloksia.{" "}
-              <Link href="/" className="underline">
-                Pelaa visoja
-              </Link>{" "}
-              ja palaile tänne!
-            </div>
-          ) : (
-            <div className="rounded-xl bg-harmaa/50 dark:bg-perameri p-4">
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm divide-y divide-yotaivas/30 dark:divide-yotaivas">
-                  <thead>
-                    <tr>
-                      <th className="text-left py-2 px-3 font-medium text-yotaivas dark:text-jakala">
-                        #
-                      </th>
-                      <th className="text-left py-2 px-3 font-medium text-yotaivas dark:text-jakala">
-                        Nimi
-                      </th>
-                      <th className="text-left py-2 px-3 font-medium text-yotaivas dark:text-jakala">
-                        Pisteet
-                      </th>
-                      <th className="text-left py-2 px-3 font-medium text-yotaivas dark:text-jakala">
-                        Pelattu
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-harmaa dark:divide-yotaivas/50">
-                    {leaderboard.map((row, i) => {
-                      const isCurrent = playerName && row.name === playerName;
-                      const percent =
-                        quizzes.length > 0
-                          ? Math.round((row.playedCount / quizzes.length) * 100)
-                          : 0;
+          <EventBanner db={db} />
+          <p className="mb-4 opacity-70 lg:text-lg">🤫 Nimimerkit ovat salaisia: vain top-10 ja paljastuneet näkyvät nimellä.</p>
+          <div style={{ gridTemplateColumns: COLS }} className="mb-2 hidden gap-3 px-5 text-sm uppercase tracking-wider opacity-60 md:grid">
+            <span>#</span>
+            <span>Nimi</span>
+            {GAMES.map((g) => (
+              <span key={g.key} className="text-right">
+                {g.short}
+              </span>
+            ))}
+            <span className="text-right">Yhteensä</span>
+          </div>
+          {rows.length === 0 && <p className="rounded-2xl bg-white/10 p-6 text-xl">Ei vielä pisteitä. Peli alkaa pian!</p>}
+          <div className="flex flex-col gap-2">
+            <AnimatePresence>
+              {rows.map((r, i) => (
+                <motion.div
+                  layout
+                  key={r.uid}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 140, damping: 20 }}
+                  style={wide ? { gridTemplateColumns: COLS } : undefined}
+                  className={cn(
+                    "grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-2xl px-4 py-3 md:px-5",
+                    r.rank === 1 ? "bg-hilla" : r.rank === 2 ? "bg-white/25" : r.rank === 3 ? "bg-kanerva/60" : "bg-white/10",
+                    db && r.uid === db.uid && "ring-2 ring-jakala",
+                    i < 3 ? "text-xl lg:text-3xl" : "text-lg lg:text-2xl"
+                  )}
+                >
+                  <span className="font-black tabular-nums">{r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</span>
+                  <span className="truncate font-semibold">
+                    <span className={cn(!names.isKnown(r.uid) && "opacity-70")}>{r.name}</span>
+                    {(timeouts?.[r.uid]?.until || 0) > now && <span className="ml-2" title="Saldovapaalla">🏖️</span>}
+                  </span>
+                  {GAMES.map((g) => (
+                    <span key={g.key} className="hidden text-right tabular-nums opacity-80 md:block">
+                      {r.per[g.key] !== undefined ? fmt(r.per[g.key]) : "–"}
+                    </span>
+                  ))}
+                  <span className="text-right font-black tabular-nums">{fmt(r.total)}</span>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
 
-                      return (
-                        <tr
-                          key={row.name}
-                          className={cn(
-                            "transition-colors",
-                            isCurrent
-                              ? "bg-perameri/10 dark:bg-valkoinen/10 text-yotaivas dark:text-valkoinen"
-                              : "text-yotaivas dark:text-jakala"
-                          )}
-                        >
-                          <td className="py-3 px-3">
-                            {i === 0 && (
-                              <span role="img" aria-label="Gold medal">
-                                🥇
-                              </span>
-                            )}
-                            {i === 1 && (
-                              <span role="img" aria-label="Silver medal">
-                                🥈
-                              </span>
-                            )}
-                            {i === 2 && (
-                              <span role="img" aria-label="Bronze medal">
-                                🥉
-                              </span>
-                            )}
-                            {i > 2 && (
-                              i + 1
-                            )}
-
-                          </td>
-                          <td className="py-3 px-3">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium">{row.name}</span>
-                            </div>
-                          </td>
-                          <td className="py-3 px-3">
-                            {formatPoints(row.total)}/{totalPossible}
-                          </td>
-                          <td className="py-3 px-3">{percent}%</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+        <aside className="hidden w-[340px] shrink-0 flex-col gap-6 lg:flex">
+          {origin && (
+            <div className="flex flex-col items-center gap-3 rounded-3xl bg-white/10 p-6">
+              <Qr url={`${origin}/`} size={240} />
+              <div className="text-center">
+                <div className="opacity-70">Pelaa lisää ja nouse listalla</div>
+                <div className="text-xl font-bold">{origin.replace(/^https?:\/\//, "")}</div>
               </div>
             </div>
           )}
-        </div>
-      </MotionDiv>
-    </MaxWidthWrapper>
+          <div className="rounded-3xl bg-white/10 p-6">
+            <div className="mb-3 text-sm uppercase tracking-widest opacity-60">Tapahtumat</div>
+            <div className="flex flex-col gap-3">
+              <AnimatePresence initial={false}>
+                {feedItems.map((f) => (
+                  <motion.div key={f.at + f.text} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="text-lg leading-snug">
+                    <span className="mr-2 text-sm opacity-50">
+                      {new Date(f.at).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                    {feedText(f, names.nameOf)}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              {feedItems.length === 0 && <div className="opacity-60">Ei vielä tapahtumia</div>}
+            </div>
+          </div>
+        </aside>
+      </div>
+      {/* Puhelimella alanavigaatio; isolla näytöllä ei */}
+      <div className="lg:hidden">
+        <BottomNav />
+      </div>
+    </div>
   );
 }

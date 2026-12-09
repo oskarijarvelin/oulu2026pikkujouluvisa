@@ -1,0 +1,906 @@
+{
+  "soolo": [
+    {
+      "text": "Mikä on Suomen kansallislintu?",
+      "options": [
+        "Kotka",
+        "Kuikka",
+        "Laulujoutsen",
+        "Huuhkaja"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Missä kaupungissa Suomen joulurauha julistetaan?",
+      "options": [
+        "Turussa",
+        "Helsingissä",
+        "Porvoossa",
+        "Tampereella"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä joki virtaa Oulun keskustan läpi?",
+      "options": [
+        "Kemijoki",
+        "Iijoki",
+        "Tornionjoki",
+        "Oulujoki"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Minä vuonna Oulun yliopisto perustettiin?",
+      "options": [
+        "1919",
+        "1958",
+        "1972",
+        "1985"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Millä joulukinkku perinteisesti kuorrutetaan?",
+      "options": [
+        "Hunajalla ja seesamilla",
+        "Siirapilla ja pähkinällä",
+        "Sinapilla ja korppujauholla",
+        "Majoneesilla ja tillillä"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mistä maasta adventtikalenterin perinne on lähtöisin?",
+      "options": [
+        "Saksasta",
+        "Ruotsista",
+        "Englannista",
+        "Hollannista"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Missä maassa joulupukkia kutsutaan nimellä Père Noël?",
+      "options": [
+        "Belgiassa",
+        "Ranskassa",
+        "Italiassa",
+        "Espanjassa"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on oljista tehty perinteinen suomalainen joulukoriste?",
+      "options": [
+        "Kranssi",
+        "Kynttelikkö",
+        "Olkitähti",
+        "Himmeli"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Mikä on punanenäisen poron nimi suomeksi?",
+      "options": [
+        "Petteri",
+        "Rudolf",
+        "Pekka",
+        "Poro-Pentti"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on Suomen pisin joki?",
+      "options": [
+        "Oulujoki",
+        "Kokemäenjoki",
+        "Kemijoki",
+        "Tornionjoki"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Minä päivänä vietetään Lucian päivää?",
+      "options": [
+        "6.12.",
+        "13.12.",
+        "21.12.",
+        "24.12."
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on joulu ruotsiksi?",
+      "options": [
+        "Noel",
+        "Jul",
+        "Weihnachten",
+        "Kerstmis"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mitä laatikkoa ei perinteisesti tehdä suomalaiseen joulupöytään?",
+      "options": [
+        "Lanttulaatikkoa",
+        "Porkkanalaatikkoa",
+        "Perunalaatikkoa",
+        "Parsakaalilaatikkoa"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Montako adventtisunnuntaita on ennen joulua?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Minä päivänä Suomen itsenäisyyspäivää vietetään?",
+      "options": [
+        "1.12.",
+        "6.12.",
+        "8.12.",
+        "12.12."
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on perinteinen suomalainen joulupuuro?",
+      "options": [
+        "Kaurapuuro",
+        "Riisipuuro",
+        "Ohrapuuro",
+        "Mannapuuro"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä puurosta löytyvä yllätys tuo perinteen mukaan onnea?",
+      "options": [
+        "Rusina",
+        "Manteli",
+        "Hasselpähkinä",
+        "Kolikko"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä Oulussa sijaitseva tiedekeskus on Suomen ensimmäinen?",
+      "options": [
+        "Heureka",
+        "Tietomaa",
+        "Luuppi",
+        "Tiedekeskus Ajatus"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka sävelsi baletin Pähkinänsärkijä?",
+      "options": [
+        "Prokofjev",
+        "Stravinski",
+        "Tšaikovski",
+        "Rimski-Korsakov"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä on elokuvan Yksin kotona alkuperäinen nimi?",
+      "options": [
+        "Home Alone",
+        "Lost at Home",
+        "Alone Again",
+        "Christmas Vacation"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Milloin on talvipäivänseisaus pohjoisella pallonpuoliskolla?",
+      "options": [
+        "Noin 1. joulukuuta",
+        "Noin 21. joulukuuta",
+        "Noin 6. tammikuuta",
+        "Noin 20. maaliskuuta"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mitä kaamos tarkoittaa?",
+      "options": [
+        "Aikaa, jolloin aurinko ei nouse horisontin yläpuolelle",
+        "Revontulien yleisintä aikaa",
+        "Lumen sulamiskautta",
+        "Yli 30 asteen pakkasta"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on Muumipeikon tyttöystävän nimi?",
+      "options": [
+        "Pikku Myy",
+        "Niiskuneiti",
+        "Mymmeli",
+        "Tuutikki"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mitä suomalaiset perinteisesti vievät haudoille jouluaattona?",
+      "options": [
+        "Kukkia",
+        "Kynttilöitä",
+        "Kuusenoksia",
+        "Piparkakkuja"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on Oulujoen suistossa sijaitseva saaristopuisto?",
+      "options": [
+        "Hupisaaret",
+        "Pikisaari",
+        "Nallikari",
+        "Linnansaari"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on Oulun tunnettu hiekkaranta ja lomakylä?",
+      "options": [
+        "Nallikari",
+        "Hietaniemi",
+        "Yyteri",
+        "Kalajoen hiekat"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako päivää on jouluaatosta uudenvuodenaattoon?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä perinteinen jouluruoka valmistetaan kuivatusta kalasta lipeän avulla?",
+      "options": [
+        "Lipeäkala",
+        "Graavilohi",
+        "Silakkalaatikko",
+        "Rosolli"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Missä kaupungissa sijaitsee Lapin yliopisto?",
+      "options": [
+        "Oulussa",
+        "Rovaniemellä",
+        "Kemissä",
+        "Torniossa"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Minkä joululaulun on säveltänyt Jean Sibelius?",
+      "options": [
+        "Joulupuu on rakennettu",
+        "En etsi valtaa, loistoa",
+        "Sylvian joululaulu",
+        "Joulun kellot"
+      ],
+      "answer": 1
+    }
+  ],
+  "haaste": [
+    {
+      "text": "Mikä planeetta on lähimpänä Aurinkoa?",
+      "options": [
+        "Venus",
+        "Merkurius",
+        "Mars",
+        "Maa"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on Suomen korkein tunturi?",
+      "options": [
+        "Saana",
+        "Pallastunturi",
+        "Halti",
+        "Yllästunturi"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Minä vuonna Suomi itsenäistyi?",
+      "options": [
+        "1905",
+        "1917",
+        "1918",
+        "1920"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka sävelsi Finlandian?",
+      "options": [
+        "Jean Sibelius",
+        "Oskar Merikanto",
+        "Toivo Kuula",
+        "Fredrik Pacius"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on maailman suurin valtameri?",
+      "options": [
+        "Atlantti",
+        "Intian valtameri",
+        "Pohjoinen jäämeri",
+        "Tyynimeri"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Minkä maan pääkaupunki on Canberra?",
+      "options": [
+        "Kanada",
+        "Uusi-Seelanti",
+        "Australia",
+        "Etelä-Afrikka"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako jalkaa hämähäkillä on?",
+      "options": [
+        "6",
+        "8",
+        "10",
+        "12"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on joulupukin puolison nimi suomalaisessa perinteessä?",
+      "options": [
+        "Tonttumuori",
+        "Lumikki",
+        "Joulumuori",
+        "Muori Mari"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mihin maakuntaan Oulu kuuluu?",
+      "options": [
+        "Pohjois-Pohjanmaa",
+        "Kainuu",
+        "Lappi",
+        "Keski-Pohjanmaa"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä mauste kuuluu glögin perusmakuihin?",
+      "options": [
+        "Oregano",
+        "Kurkuma",
+        "Basilika",
+        "Kaneli"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Mikä on Suomen kansalliseläin?",
+      "options": [
+        "Susi",
+        "Karhu",
+        "Ilves",
+        "Hirvi"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä antaa rosollille sen punaisen värin?",
+      "options": [
+        "Punajuuri",
+        "Puolukka",
+        "Punakaali",
+        "Tomaatti"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä maan lipussa on valkoinen risti punaisella pohjalla?",
+      "options": [
+        "Norja",
+        "Ruotsi",
+        "Islanti",
+        "Tanska"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Mikä on ihmisen suurin elin?",
+      "options": [
+        "Maksa",
+        "Iho",
+        "Aivot",
+        "Keuhkot"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Montako pelaajaa jalkapallojoukkueella on kentällä kerrallaan?",
+      "options": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Kuka maalasi Mona Lisan?",
+      "options": [
+        "Michelangelo",
+        "Rafael",
+        "Leonardo da Vinci",
+        "Botticelli"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä on Suomen suurin järvi?",
+      "options": [
+        "Saimaa",
+        "Päijänne",
+        "Inarijärvi",
+        "Oulujärvi"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä kaasu muodostaa suurimman osan Maan ilmakehästä?",
+      "options": [
+        "Happi",
+        "Hiilidioksidi",
+        "Argon",
+        "Typpi"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Minä vuonna ensimmäinen iPhone julkaistiin?",
+      "options": [
+        "2005",
+        "2007",
+        "2009",
+        "2010"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä Oulun keskustan lähellä oleva saari tunnetaan vanhasta puutaloasutuksestaan?",
+      "options": [
+        "Pikisaari",
+        "Hietasaari",
+        "Raatinsaari",
+        "Toppilansaari"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on maailman nopein maaeläin?",
+      "options": [
+        "Leijona",
+        "Antilooppi",
+        "Gepardi",
+        "Strutsi"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako minuuttia on vuorokaudessa?",
+      "options": [
+        "1240",
+        "1440",
+        "1640",
+        "1840"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on kullan kemiallinen merkki?",
+      "options": [
+        "Ag",
+        "Gd",
+        "Go",
+        "Au"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Missä maassa Machu Picchu sijaitsee?",
+      "options": [
+        "Perussa",
+        "Chilessä",
+        "Meksikossa",
+        "Boliviassa"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuka kirjoitti Muumi-kirjat?",
+      "options": [
+        "Astrid Lindgren",
+        "Tove Jansson",
+        "Zacharias Topelius",
+        "Mauri Kunnas"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Missä kaupungissa on Joulupukin Pajakylä?",
+      "options": [
+        "Kemissä",
+        "Sodankylässä",
+        "Rovaniemellä",
+        "Inarissa"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako sakaraa lumihiutaleella tyypillisesti on?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "8"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä on vuoden lyhyin kuukausi?",
+      "options": [
+        "Helmikuu",
+        "Huhtikuu",
+        "Marraskuu",
+        "Kesäkuu"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä on Suomen yleisin sukunimi?",
+      "options": [
+        "Virtanen",
+        "Nieminen",
+        "Mäkinen",
+        "Korhonen"
+      ],
+      "answer": 3
+    },
+    {
+      "text": "Mikä kaupunki on Oulun kanssa Euroopan kulttuuripääkaupunki 2026?",
+      "options": [
+        "Tartto",
+        "Trenčín",
+        "Bodø",
+        "Košice"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on veden kemiallinen kaava?",
+      "options": [
+        "CO₂",
+        "H₂O₂",
+        "H₂O",
+        "O₂"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako luuta aikuisella ihmisellä on?",
+      "options": [
+        "186",
+        "206",
+        "226",
+        "246"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on Kanadan pääkaupunki?",
+      "options": [
+        "Toronto",
+        "Vancouver",
+        "Ottawa",
+        "Montreal"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mitä planeettaa kutsutaan punaiseksi planeetaksi?",
+      "options": [
+        "Jupiter",
+        "Mars",
+        "Venus",
+        "Saturnus"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on Suomen toiseksi suurin kaupunki asukasluvultaan?",
+      "options": [
+        "Tampere",
+        "Espoo",
+        "Vantaa",
+        "Oulu"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka oli Suomen ensimmäinen presidentti?",
+      "options": [
+        "K. J. Ståhlberg",
+        "P. E. Svinhufvud",
+        "C. G. E. Mannerheim",
+        "Lauri Kristian Relander"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä alkuaine on kemialliselta merkiltään Fe?",
+      "options": [
+        "Rauta",
+        "Fluori",
+        "Fosfori",
+        "Francium"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako tahkoa kuutiolla on?",
+      "options": [
+        "4",
+        "6",
+        "8",
+        "12"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka maalasi Tähtikirkkaan yön?",
+      "options": [
+        "Claude Monet",
+        "Vincent van Gogh",
+        "Pablo Picasso",
+        "Edvard Munch"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on maailman korkein vuori?",
+      "options": [
+        "K2",
+        "Kilimanjaro",
+        "Mount Everest",
+        "Mont Blanc"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä on Suomen kansalliskukka?",
+      "options": [
+        "Kielo",
+        "Ruiskaunokki",
+        "Päivänkakkara",
+        "Sinivuokko"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minä vuonna ihminen kävi ensimmäisen kerran Kuussa?",
+      "options": [
+        "1965",
+        "1969",
+        "1972",
+        "1975"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka kirjoitti romaanin Seitsemän veljestä?",
+      "options": [
+        "J. L. Runeberg",
+        "Aleksis Kivi",
+        "Elias Lönnrot",
+        "Mika Waltari"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka kokosi Kalevalan?",
+      "options": [
+        "Elias Lönnrot",
+        "J. V. Snellman",
+        "Zacharias Topelius",
+        "Akseli Gallen-Kallela"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä maan lipussa on punainen ympyrä valkoisella pohjalla?",
+      "options": [
+        "Kiina",
+        "Etelä-Korea",
+        "Japani",
+        "Vietnam"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako pelaajaa jääkiekkojoukkueella on kentällä kerrallaan maalivahti mukaan lukien?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "11"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Kuka kehitti Linux-käyttöjärjestelmän ytimen?",
+      "options": [
+        "Linus Torvalds",
+        "Bill Gates",
+        "Steve Wozniak",
+        "Tim Berners-Lee"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä suomalainen yhtiö teki Angry Birds -pelin?",
+      "options": [
+        "Supercell",
+        "Rovio",
+        "Remedy",
+        "Housemarque"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on maailman väkirikkain maa?",
+      "options": [
+        "Kiina",
+        "Intia",
+        "Yhdysvallat",
+        "Indonesia"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on valon nopeus tyhjiössä noin?",
+      "options": [
+        "30 000 km/s",
+        "300 000 km/s",
+        "3 000 000 km/s",
+        "3 000 km/s"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on piin likiarvo kahden desimaalin tarkkuudella?",
+      "options": [
+        "3,12",
+        "3,14",
+        "3,16",
+        "3,41"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Montako hammasta aikuisella on yleensä viisaudenhampaat mukaan lukien?",
+      "options": [
+        "28",
+        "30",
+        "32",
+        "34"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä on maailman suurin eläin?",
+      "options": [
+        "Afrikannorsu",
+        "Sinivalas",
+        "Valashai",
+        "Kaskelotti"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mitä soitinta Jimi Hendrix soitti?",
+      "options": [
+        "Rumpuja",
+        "Bassoa",
+        "Sähkökitaraa",
+        "Saksofonia"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Minä vuonna euro otettiin Suomessa käyttöön käteisenä?",
+      "options": [
+        "1999",
+        "2000",
+        "2002",
+        "2004"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Mikä kaupunki oli Suomen pääkaupunki ennen Helsinkiä?",
+      "options": [
+        "Turku",
+        "Porvoo",
+        "Hämeenlinna",
+        "Viipuri"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako maakuntaa Suomessa on Ahvenanmaa mukaan lukien?",
+      "options": [
+        "15",
+        "17",
+        "19",
+        "21"
+      ],
+      "answer": 2
+    },
+    {
+      "text": "Montako tähteä on Euroopan unionin lipussa?",
+      "options": [
+        "10",
+        "12",
+        "15",
+        "27"
+      ],
+      "answer": 1
+    },
+    {
+      "text": "Mikä on Ranskan kansallislaulu?",
+      "options": [
+        "Marseljeesi",
+        "Internationale",
+        "La Vie en rose",
+        "Oodi ilolle"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mitä soitinta pidetään Suomen kansallissoittimena?",
+      "options": [
+        "Jouhikkoa",
+        "Kanteletta",
+        "Harmonikkaa",
+        "Viulua"
+      ],
+      "answer": 1
+    }
+  ]
+}
