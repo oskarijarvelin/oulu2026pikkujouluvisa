@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -100 1000 1000">
+  <!-- Oulu2026-pikkujouluvisan favicon: tunnistemuodon kolme palaa Hillan, Jäkälän ja Puolukan väreissä Yötaivas-pohjalla -->
+  <rect x="-200" y="-100" width="1000" height="1000" rx="220" fill="#002350"/>
+  <g transform="translate(300 400) scale(0.94) translate(-300 -400)">
+    <path fill="#F06721" d="M100,30 H500 A70,70 0 0 1 570,100 A70,70 0 0 1 500,170 A130,130 0 0 0 370,300 A70,70 0 0 1 300,370 H100 A70,70 0 0 1 30,300 V100 A70,70 0 0 1 100,30 Z"/>
+    <path fill="#D4D1C6" d="M500,230 A70,70 0 0 1 570,300 V700 A70,70 0 0 1 500,770 A70,70 0 0 1 430,700 A130,130 0 0 0 300,570 A70,70 0 0 1 230,500 A70,70 0 0 1 300,430 A130,130 0 0 0 430,300 A70,70 0 0 1 500,230 Z"/>
+    <path fill="#F1334B" d="M30,500 A70,70 0 0 1 100,430 A70,70 0 0 1 170,500 A130,130 0 0 0 300,630 A70,70 0 0 1 370,700 A70,70 0 0 1 300,770 H100 A70,70 0 0 1 30,700 Z"/>
+  </g>
+</svg>
