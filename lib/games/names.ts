@@ -118,17 +118,34 @@ export async function resolveNick(store: Store, uid: string, raw: unknown): Prom
   return target;
 }
 
+/**
+ * Oikea nimi tallennetaan muodossa "Etunimi S." (tietosuoja): sukunimestä jää vain alkukirjain,
+ * vaikka pelaaja kirjoittaisi sen kokonaan. Esim. "anna-liisa virtanen" → "Anna-Liisa V.".
+ */
+export function shortName(raw: unknown) {
+  const words = String(raw ?? "").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  if (!words.length) return "";
+  const cap = (w: string) => w.split("-").map((p) => p.charAt(0).toLocaleUpperCase("fi") + p.slice(1)).join("-");
+  const first = words.slice(0, words.length > 1 ? -1 : 1).map(cap).join(" ").slice(0, 30);
+  if (words.length === 1) return first;
+  const last = words[words.length - 1];
+  return `${first} ${last.charAt(0).toLocaleUpperCase("fi")}.`;
+}
+
 export async function register(store: Store, uid: string, input: { nick?: unknown; realName?: unknown; hint?: unknown }) {
   const existing = await store.get(`profiles/${uid}`);
   if (existing) return { ok: true };
   const nick = cleanNick(input.nick);
   const norm = nick.toLowerCase();
-  const realName = String(input.realName ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  let realName = shortName(input.realName);
   const hint = String(input.hint ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   if (nick.length < NICK_MIN) throw new GameError(`Nimimerkissä pitää olla vähintään ${NICK_MIN} merkkiä`);
-  if (!realName) throw new GameError("Kerro oikea nimesi (näkyy vain juontajalle palkintoja varten)");
+  if (!realName) throw new GameError("Kerro etunimesi ja sukunimesi alkukirjain");
   const res = await store.transaction(`nicks/${norm}`, (cur) => (cur && cur !== uid ? undefined : uid));
   if (res.value !== uid) throw new GameError("Nimimerkki on jo käytössä, keksi toinen");
+  // Sama nimi kahdesti (esim. kaksi "Mikko K."): lisätään numero, jotta piilokiitos ja äänestykset osuvat oikeaan
+  const taken = new Set(Object.values((await store.get("profiles")) || {}).map((p: any) => String(p?.realName || "").toLowerCase()));
+  for (let n = 2; taken.has(realName.toLowerCase()); n++) realName = `${shortName(input.realName)} (${n})`;
   const code = String(Math.floor(1000 + Math.random() * 9000));
   await store.update({
     [`profiles/${uid}`]: { nick, realName, hint, code },
