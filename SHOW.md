@@ -121,6 +121,14 @@ Ohjauspalkki näkyy, kun hiiren vie näytön alareunaan.
 
 Vain yksi `/show`-näyttö ohjaa peliä kerrallaan. Jos avaat toisen, se toimii pelkkänä näyttönä, kunnes painat **Ota ohjaus**.
 
+## Sisällönhallinta (`/sisalto`, vain paikallisesti)
+
+Käynnistä `npm run dev` ja avaa http://localhost:3000/sisalto. Sivulla voi muokata show-pelin, soolovisan, kaksintaistelun, joulupulmien, Sanapajan ja salaisuuksien kysymyksiä ja vastauksia. Tallennus tarkistaa sisällön ja kirjoittaa tiedostot `content/*.json` (pulmien ja sanojen määrät päivittyvät `content/counts.json`-tiedostoon). Tuotannossa sivu ei toimi, joten vastaukset eivät ole kenenkään haettavissa.
+
+- Tuotantoon muutokset menevät commitilla ja julkaisulla.
+- Show-pelin kysymykset pitää lisäksi ladata uudelleen juontajapalkin **Lataa kysymykset** -napilla.
+- Jos vaihdat revontulisanan, tulosta QR-tontut uudelleen.
+
 ## Kysymystyypit (`content/show.json`)
 
 | type | Kentät | Pisteytys |
