@@ -127,6 +127,7 @@ Käynnistä `npm run dev` ja avaa http://localhost:3000/sisalto. Sivulla voi muo
 
 - Tuotantoon muutokset menevät commitilla ja julkaisulla.
 - Show-pelin kysymykset pitää lisäksi ladata uudelleen juontajapalkin **Lataa kysymykset** -napilla.
+- Show-kysymyksille voi valita äänen (ei ääntä, äänitiedosto tai melodia) ja kuvan. Tiedostot ladataan sivulla, ja ne tallentuvat kansioihin `public/audio` ja `public/kuvat`. Melodiaa voi kuunnella editorissa. Tiedostot ovat julkisia, joten vastaus ei saa näkyä tiedostonimessä.
 - Jos vaihdat revontulisanan, tulosta QR-tontut uudelleen.
 
 ## Kysymystyypit (`content/show.json`)

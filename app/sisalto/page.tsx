@@ -2,8 +2,9 @@
 // Sisällönhallinta: visojen, pelien ja pulmien kysymykset ja vastaukset.
 // Toimii vain paikallisesti (npm run dev → http://localhost:3000/sisalto). Tallennus kirjoittaa
 // content/*.json-tiedostot; tuotantoon muutokset viedään commitilla ja julkaisulla.
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Save, Search, Trash2 } from "lucide-react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Image as ImageIcon, Music, Play, Plus, Save, Search, Square, Trash2, Upload, Volume2 } from "lucide-react";
+import { playMelody } from "@/lib/show/sound";
 import { cn } from "@/lib/utils";
 
 type FileKey = "show" | "games" | "pulmat" | "sanat" | "salat";
@@ -38,6 +39,23 @@ export default function SisaltoPage() {
   const [busy, setBusy] = useState(false);
   /** Kasvaa kun muutokset perutaan, jotta kenttien oma tekstitila alustetaan uudelleen */
   const [rev, setRev] = useState(0);
+  const [media, setMedia] = useState<MediaLists>({ audio: [], image: [] });
+  useEffect(() => {
+    fetch("/api/sisalto/media")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && setMedia(j))
+      .catch(() => {});
+  }, []);
+  const upload = async (kind: keyof MediaLists, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    const r = await fetch("/api/sisalto/media", { method: "POST", body: form });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Lataus epäonnistui");
+    setMedia({ audio: j.audio, image: j.image });
+    return j.path as string;
+  };
 
   useEffect(() => {
     fetch("/api/sisalto")
@@ -130,7 +148,11 @@ export default function SisaltoPage() {
       </nav>
 
       <div className="pb-32" key={`${tab}-${rev}`}>
-        {tab === "show" && <ShowEditor value={data.show} onChange={(v) => set("show", v)} />}
+        {tab === "show" && (
+          <MediaCtx.Provider value={{ ...media, upload }}>
+            <ShowEditor value={data.show} onChange={(v) => set("show", v)} />
+          </MediaCtx.Provider>
+        )}
         {(tab === "soolo" || tab === "haaste") && (
           <ChoiceList
             key={tab}
@@ -456,6 +478,12 @@ function ShowEditor({ value, onChange }: { value: any; onChange: (v: any) => voi
                 title={
                   <>
                     <span className="mr-2 rounded-md bg-white/15 px-2 py-0.5 text-xs uppercase">{TYPE_LABEL[q.type] || q.type}</span>
+                    {(q.audio || q.melody) && (
+                      <span className="mr-2 inline-flex items-center gap-1 rounded-md bg-hilla px-2 py-0.5 text-xs uppercase" title={q.audio ? "Äänitiedosto" : "Melodia"}>
+                        <Music className="h-3 w-3" /> {q.audio ? "Ääni" : "Melodia"}
+                      </span>
+                    )}
+                    {q.image && <ImageIcon className="mr-2 inline h-4 w-4 align-[-2px]" aria-label="Kuva" />}
                     {q.text || "Uusi kysymys"}
                   </>
                 }
@@ -546,6 +574,8 @@ function ShowQuestion({ q, onChange }: { q: any; onChange: (q: any) => void }) {
         </div>
       )}
 
+      <QuestionMedia q={q} onChange={onChange} />
+
       <Field label="Lisätieto paljastuksessa (vapaaehtoinen)">
         <Text value={q.fact} onChange={(v) => onChange({ ...q, fact: v || undefined })} />
       </Field>
@@ -554,11 +584,218 @@ function ShowQuestion({ q, onChange }: { q: any; onChange: (q: any) => void }) {
           <input type="checkbox" className="h-5 w-5 accent-[#F06721]" checked={!!q.double} onChange={(e) => onChange({ ...q, double: e.target.checked || undefined })} />
           Tuplapisteet
         </label>
-        {q.melody && <span className="rounded-full bg-white/15 px-3 py-1">Sisältää melodian (säilyy ennallaan)</span>}
-        {q.audio && <span className="rounded-full bg-white/15 px-3 py-1">Äänitiedosto: {q.audio}</span>}
         <span className="opacity-50">Tunniste: {q.id}</span>
       </div>
     </>
+  );
+}
+
+// ---------------- Show-pelin media ----------------
+
+type MediaLists = { audio: string[]; image: string[] };
+const MediaCtx = createContext<MediaLists & { upload: (kind: keyof MediaLists, file: File) => Promise<string> }>({
+  audio: [],
+  image: [],
+  upload: async () => "",
+});
+
+const WAVES: { value: string; label: string }[] = [
+  { value: "", label: "Kello (oletus)" },
+  { value: "sine", label: "Pehmeä" },
+  { value: "triangle", label: "Huilu" },
+  { value: "square", label: "8-bit" },
+  { value: "sawtooth", label: "Terävä" },
+];
+
+const soundMode = (q: any) => (q.audio ? "file" : q.melody ? "melody" : "none");
+
+/** Kysymyksen ääni (ei mitään / äänitiedosto / melodia) ja kuva */
+function QuestionMedia({ q, onChange }: { q: any; onChange: (q: any) => void }) {
+  // Oma tila, jotta "Äänitiedosto" pysyy valittuna ennen kuin tiedosto on valittu
+  const [mode, setModeState] = useState(soundMode(q));
+  useEffect(() => {
+    const m = soundMode(q);
+    if (m !== "none") setModeState(m);
+    else setModeState((cur) => (cur === "file" ? cur : "none"));
+  }, [q.audio, q.melody]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Vaihdettaessa tilaa muistetaan edellinen arvo, jotta vahingossa vaihtaminen ei hävitä melodiaa
+  const memory = useRef<{ audio?: string; melody?: any }>({});
+  const setMode = (m: string) => {
+    if (q.audio) memory.current.audio = q.audio;
+    if (q.melody) memory.current.melody = q.melody;
+    const next = { ...q, audio: undefined, melody: undefined };
+    if (m === "file") next.audio = memory.current.audio;
+    if (m === "melody") next.melody = memory.current.melody || { notes: "C5:1 E5:1 G5:2", bpm: 120 };
+    setModeState(m as ReturnType<typeof soundMode>);
+    onChange(next);
+  };
+  return (
+    <div className="grid gap-4 rounded-xl bg-black/15 p-3 md:grid-cols-2">
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider opacity-70">
+          <Volume2 className="h-4 w-4" /> Ääni
+        </span>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-white/10 p-1" role="radiogroup" aria-label="Kysymyksen ääni">
+          {[
+            ["none", "Ei ääntä"],
+            ["file", "Äänitiedosto"],
+            ["melody", "Melodia"],
+          ].map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={mode === v}
+              onClick={() => setMode(v)}
+              className={cn("flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold", mode === v ? "bg-valkoinen text-yotaivas" : "hover:bg-white/10")}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        {mode === "none" && <p className="text-sm opacity-60">Juontajan näyttö lukee kysymyksen ääneen ja soittaa miettimismusiikkia.</p>}
+        {mode === "file" && (
+          <>
+            <MediaPicker kind="audio" value={q.audio} onChange={(v) => onChange({ ...q, audio: v })} />
+            {!q.audio && <p className="text-sm text-hilla">Valitse tai lataa äänitiedosto, muuten kysymys tallentuu ilman ääntä.</p>}
+          </>
+        )}
+        {mode === "melody" && <MelodyEditor value={q.melody} onChange={(v) => onChange({ ...q, melody: v })} />}
+        {mode !== "none" && <p className="text-xs opacity-60">Äänikysymystä ei lueta ääneen, vaan ääni soi isolla näytöllä (R toistaa).</p>}
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider opacity-70">
+          <ImageIcon className="h-4 w-4" /> Kuva
+        </span>
+        <MediaPicker kind="image" value={q.image} onChange={(v) => onChange({ ...q, image: v })} />
+      </div>
+    </div>
+  );
+}
+
+function MediaPicker({ kind, value, onChange }: { kind: keyof MediaLists; value?: string; onChange: (v: string | undefined) => void }) {
+  const ctx = useContext(MediaCtx);
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const files = ctx[kind];
+  const options = value && !files.includes(value) ? [value, ...files] : files;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-2">
+        <select className={inputCls} value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
+          <option value="">{kind === "audio" ? "Valitse äänitiedosto…" : "Ei kuvaa"}</option>
+          {options.map((f) => (
+            <option key={f} value={f}>
+              {f.split("/").pop()}
+              {!files.includes(f) ? " (puuttuu!)" : ""}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-white/15 px-3 font-semibold hover:bg-white/25 disabled:opacity-50"
+        >
+          <Upload className="h-4 w-4" /> {busy ? "Ladataan…" : "Lataa"}
+        </button>
+        <input
+          ref={input}
+          type="file"
+          hidden
+          accept={kind === "audio" ? "audio/*" : "image/*"}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            setBusy(true);
+            setErr(null);
+            try {
+              onChange(await ctx.upload(kind, file));
+            } catch (x: any) {
+              setErr(x.message);
+            }
+            setBusy(false);
+          }}
+        />
+      </div>
+      {err && <p className="text-sm text-puolukka">{err}</p>}
+      {value && kind === "audio" && <audio key={value} controls src={value} className="w-full" />}
+      {value && kind === "image" && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={value} alt="" className="max-h-40 self-start rounded-xl" />
+      )}
+      <p className="text-xs opacity-60">
+        Tiedostot tallentuvat kansioon public/{kind === "audio" ? "audio" : "kuvat"}. Ne ovat julkisia, joten älä kirjoita vastausta tiedostonimeen.
+      </p>
+    </div>
+  );
+}
+
+function MelodyEditor({ value, onChange }: { value: any; onChange: (v: any) => void }) {
+  const stop = useRef<(() => void) | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [playing, setPlaying] = useState(false);
+  const halt = () => {
+    stop.current?.();
+    stop.current = null;
+    clearTimeout(timer.current);
+    setPlaying(false);
+  };
+  useEffect(() => halt, []);
+  const m = value || { notes: "" };
+  const play = () => {
+    halt();
+    if (!m.notes?.trim()) return;
+    stop.current = playMelody(m);
+    setPlaying(true);
+    const beats = m.notes
+      .trim()
+      .split(/\s+/)
+      .reduce((s: number, t: string) => s + (parseFloat(t.split(":")[1] || "1") || 1), 0);
+    timer.current = setTimeout(() => setPlaying(false), (beats * 60 * 1000) / (m.bpm || 110) + 800);
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <Field label="Nuotit (nuotti:iskut, tauko -:1)">
+        <textarea
+          rows={3}
+          className={cn(inputCls, "font-mono text-sm")}
+          value={m.notes}
+          placeholder="E5:1 E5:1 E5:2 -:1 G5:0.5"
+          onChange={(e) => onChange({ ...m, notes: e.target.value })}
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Tempo (bpm)">
+          <Num value={m.bpm} placeholder="110" onChange={(v) => onChange({ ...m, bpm: v })} />
+        </Field>
+        <Field label="Soundi">
+          <select className={inputCls} value={m.wave ?? ""} onChange={(e) => onChange({ ...m, wave: e.target.value || undefined })}>
+            {WAVES.map((w) => (
+              <option key={w.value} value={w.value}>
+                {w.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <div className="flex items-center gap-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="h-5 w-5 accent-[#F06721]" checked={!!m.reverse} onChange={(e) => onChange({ ...m, reverse: e.target.checked || undefined })} />
+          Takaperin
+        </label>
+        <span className="flex-1" />
+        <button
+          type="button"
+          onClick={playing ? halt : play}
+          className="flex items-center gap-1.5 rounded-xl bg-hilla px-3 py-1.5 font-semibold"
+        >
+          {playing ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />} {playing ? "Pysäytä" : "Kuuntele"}
+        </button>
+      </div>
+    </div>
   );
 }
 
