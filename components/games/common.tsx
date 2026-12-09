@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
 import { gameAction } from "@/lib/games/client";
-import { NICK_MAX, handleOf, type Profile } from "@/lib/games/names";
+import { NICK_MAX, NICK_MIN, handleOf, type Profile } from "@/lib/games/names";
 import { activeEvent, type HostEvent } from "@/lib/games/market";
 import { cn } from "@/lib/utils";
 import { HeroIcon, Icon } from "@/components/brand/icons";
@@ -124,39 +124,55 @@ export function JoinForm({ db }: { db: Backend }) {
         <div className="text-sm uppercase tracking-[0.3em] text-hilla">Oulu2026</div>
         <h1 className="text-4xl font-black">Pikkujouluvisa</h1>
         <p className="opacity-85">
-          Pelaat <b>salaisella nimimerkillä</b>. Muut näkevät sen vain, jos nouset top-10:een tai paljastat sen itse. Tökkääminen ja kaupankäynti
-          vaativat toisen nimimerkin, joten varjele omaasi! 🤫
+          Pelaat koko illan <b>salaisella nimimerkillä</b>. Muut näkevät sen vain, jos nouset top-10:een tai paljastat sen itse. 🤫
         </p>
         <label className="flex flex-col gap-1">
-          <span className="text-sm opacity-80">Salainen nimimerkki</span>
+          <span className="text-sm font-semibold">Salainen nimimerkki</span>
           <input
             autoFocus
+            aria-describedby="help-nick"
             maxLength={NICK_MAX}
             value={nick}
             onChange={(e) => setNick(e.target.value)}
             className="rounded-2xl px-5 py-3 text-2xl text-yotaivas"
             placeholder="esim. Kuusenkerkkä"
           />
+          <span id="help-nick" className="text-xs leading-snug opacity-70">
+            Keksi hauska nimi, jolla pelaat koko illan ({NICK_MIN}–{NICK_MAX} merkkiä). Älä käytä omaa nimeäsi äläkä kerro nimimerkkiä muille: joka
+            tietää sen, voi tökätä sinut 15 minuutin saldovapaalle.
+          </span>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm opacity-80">Oikea nimesi (näkyy vain juontajalle palkintoja varten)</span>
+          <span className="text-sm font-semibold">Oikea nimesi</span>
           <input
+            aria-describedby="help-name"
             maxLength={40}
             value={realName}
             onChange={(e) => setRealName(e.target.value)}
             className="rounded-2xl px-5 py-3 text-xl text-yotaivas"
             placeholder="Etunimi Sukunimi"
           />
+          <span id="help-name" className="text-xs leading-snug opacity-70">
+            Juontaja tarvitsee sen palkintojen jakamiseen. Muut eivät näe sitä nimimerkkisi yhteydessä.
+          </span>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm opacity-80">Vihje itsestäsi salaista tehtävää varten (vapaaehtoinen)</span>
+          <span className="text-sm font-semibold">
+            Tuntomerkkisi <span className="font-normal opacity-70">(vapaaehtoinen)</span>
+          </span>
           <input
+            aria-describedby="help-hint"
             maxLength={80}
             value={hint}
             onChange={(e) => setHint(e.target.value)}
             className="rounded-2xl px-5 py-3 text-lg text-yotaivas"
-            placeholder="esim. punainen villapaita, juon glögiä"
+            placeholder="esim. punainen villapaita"
           />
+          <span id="help-hint" className="text-xs leading-snug opacity-70">
+            Show-pelin jälkeen alkaa <b>Salainen tehtävä</b>: muut pelaajat saavat sinut etsittäväkseen pelkän tämän vihjeen perusteella, ja kun he
+            löytävät sinut, saatte molemmat pisteitä. Kirjoita jotain, mistä sinut tunnistaa juhlissa, mutta älä nimeäsi. Voit muuttaa vihjettä
+            myöhemmin.
+          </span>
         </label>
         {err && <p className="rounded-xl bg-puolukka/80 p-3">{err}</p>}
         <button disabled={busy || nick.trim().length < 2 || !realName.trim()} className="rounded-2xl bg-hilla py-4 text-2xl font-bold disabled:opacity-40">
