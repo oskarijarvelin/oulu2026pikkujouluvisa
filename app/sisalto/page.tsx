@@ -94,7 +94,7 @@ export default function SisaltoPage() {
         ok: true,
         text:
           file === "show"
-            ? "Tallennettu content/show.json. Lataa kysymykset uudelleen show'n juontajapalkista (Lataa kysymykset)."
+            ? "Tallennettu content/show.json. Lataa kysymykset uudelleen show-pelin juontajapalkista (Lataa kysymykset)."
             : `Tallennettu content/${file}.json. Muutos näkyy paikallisesti heti; tuotantoon se menee commitilla ja julkaisulla.`,
       });
     } catch (e: any) {
@@ -417,7 +417,7 @@ function ShowEditor({ value, onChange }: { value: any; onChange: (v: any) => voi
       <div>
         <h2 className="text-2xl font-black">Show-peli</h2>
         <p className="opacity-75">
-          Kierrokset näytetään järjestyksessä. Tallennuksen jälkeen lataa tiedosto <code>content/show.json</code> show'n juontajapalkista (Lataa
+          Kierrokset näytetään järjestyksessä. Tallennuksen jälkeen lataa tiedosto <code>content/show.json</code> show-pelin juontajapalkista (Lataa
           kysymykset), jotta muutokset tulevat peliin.
         </p>
       </div>
