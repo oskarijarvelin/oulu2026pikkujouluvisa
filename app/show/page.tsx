@@ -268,8 +268,7 @@ export default function ShowPage() {
     return (
       <Center>
         <Snow />
-        <h1 className="text-6xl font-bold mb-4">Pikkujouluvisa: show</h1>
-        <p className="text-xl opacity-70 mb-10">Iso näyttö. Kytke kaiuttimet ja paina F koko näytön tilaan.</p>
+        <h1 className="text-6xl font-bold mb-10">Pikkujoulupeli: Showtime</h1>
         {!host.isHost && !host.checking && (
           <form
             className="flex gap-3 mb-6"
