@@ -54,6 +54,14 @@
           ],
           "answer": 2,
           "fact": "Viime vuoden pikkujoulujen tapahtumakalenterivisasta"
+        },
+        {
+          "id": "oulun-nimi",
+          "type": "choice",
+          "text": "Mitä saamen sana, josta Oulun nimi hakukirjan mukaan tulee, tarkoittaa?",
+          "options": ["Jokisuuta", "Sulanutta lunta tai tulvavettä", "Tervasatamaa", "Pohjoista kaupunkia"],
+          "answer": 1,
+          "fact": "Oulun saamelaisyhteisö on hakukirjan mukaan Suomen suurin."
         }
       ]
     },
@@ -146,6 +154,14 @@
           "correct": 20000,
           "unit": "vapaaehtoista",
           "fact": "Viime vuoden pikkujoulujen hakukirjavisasta"
+        },
+        {
+          "id": "tanssijat",
+          "type": "closest",
+          "text": "Montako oululaista tanssijaa esiintyy Oulu Dance Hackin julkisivuun projisoitavassa tanssielokuvassa?",
+          "correct": 1000,
+          "unit": "tanssijaa",
+          "fact": "Hakukirjan mukaan tuhat! Elokuva avaa viikon kestävän tanssin ja teknologian festivaalin."
         }
       ]
     },
@@ -174,6 +190,20 @@
           "orderHint": "Vanhin ensin",
           "items": ["Helsinki", "Turku", "Tartto", "Oulu"],
           "fact": "Helsinki 2000, Turku 2011, Tartto 2024, Oulu 2026."
+        },
+        {
+          "id": "oulu2026-matka",
+          "type": "order",
+          "text": "Järjestä Oulu2026-matkan vaiheet aikajärjestykseen",
+          "orderHint": "Vanhimmasta uusimpaan",
+          "items": [
+            "Valtuusto päättää lähteä hakuun",
+            "Avoin ohjelmahaku",
+            "Esihakemus jätetään",
+            "Kulttuurisäätiö aloittaa",
+            "Arktinen festivaali Bodøssä"
+          ],
+          "fact": "2017, 2019, 2020, 2022 ja 2024. Oulu ja Bodø ovat kulttuuripääkaupunkien kaikkien aikojen pohjoisimmat."
         }
       ]
     },

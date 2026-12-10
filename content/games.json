@@ -349,6 +349,116 @@
         "Berl-Berl"
       ],
       "answer": 0
+    },
+    {
+      "text": "Minä vuonna Oulun kaupunginvaltuusto päätti lähteä tavoittelemaan kulttuuripääkaupungin titteliä?",
+      "options": [
+        "2017",
+        "2015",
+        "2019",
+        "2020"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mitä hakukirja kutsui Oulun 1800-luvun lopun ”mustaksi kullaksi”?",
+      "options": [
+        "Tervaa",
+        "Kivihiiltä",
+        "Turvetta",
+        "Öljyä"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä oululainen jääkiekkoseura täyttää 80 vuotta vuonna 2026?",
+      "options": [
+        "Kärpät",
+        "Tappara",
+        "Ässät",
+        "JYP"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä kuuluisa festivaali on Perämeren jäällä järjestettävän Frozen Man -festivaalin esikuva?",
+      "options": [
+        "Burning Man",
+        "Glastonbury",
+        "Roskilde",
+        "Coachella"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä lajin MM-kisoissa Oulussa on jo vuosikymmeniä julistettu maailmanrauhaa?",
+      "options": [
+        "Ilmakitaransoiton",
+        "Eukonkannon",
+        "Suopotkupallon",
+        "Saunomisen"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä Oulun alue avautui hakukirjan suunnitelmissa yleisölle Kulttuurikasarmina?",
+      "options": [
+        "Hiukkavaara",
+        "Linnanmaa",
+        "Kontinkangas",
+        "Raksila"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuka arkkitehti suunnitteli Toppilan entisen hakesiilon, josta tehdään AALTOSIILO?",
+      "options": [
+        "Alvar Aalto",
+        "Eliel Saarinen",
+        "Reima Pietilä",
+        "Juha Leiviskä"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuka Queen-yhtyeen jäsen on tehnyt 3D-kirjan avaruussumuista astrovalokuvaaja Jukka-Pekka Metsävainion kanssa?",
+      "options": [
+        "Brian May",
+        "Freddie Mercury",
+        "Roger Taylor",
+        "John Deacon"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä kansa on hakukirjan mukaan EU:n ainoa alkuperäiskansa?",
+      "options": [
+        "Saamelaiset",
+        "Inuiitit",
+        "Karjalaiset",
+        "Kveenit"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä yhtiön mainoslauseeseen ”Connecting People” hakukirja viittasi?",
+      "options": [
+        "Nokian",
+        "Ericssonin",
+        "Polarin",
+        "Suunnon"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä aikakauden selviytymistaitoja Kierikkikeskus esittelee?",
+      "options": [
+        "Kivikauden",
+        "Rautakauden",
+        "Viikinkiajan",
+        "Pronssikauden"
+      ],
+      "answer": 0
     }
   ],
   "haaste": [
@@ -1019,6 +1129,166 @@
         "Noin 90 min, väliajalla",
         "Noin 60 min, ei väliaikaa",
         "Noin 120 min, väliajalla"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mitä lastenkulttuurikeskus STREAMin nimen R-kirjain tarkoittaa?",
+      "options": [
+        "Lukemista (Reading)",
+        "Robotiikkaa",
+        "Rytmiä",
+        "Rohkeutta"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä seuran Kärpät hakukirjan suunnitelmassa kohtaa ulkojäällä pelattavassa talviklassikossa?",
+      "options": [
+        "HIFK",
+        "Tappara",
+        "Ässät",
+        "Jokerit"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako luovaa neuvonantajaa valittiin rakentamaan Oulu2026-esihakemuksen teemoja?",
+      "options": [
+        "20",
+        "12",
+        "32",
+        "50"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Noin montako ohjelmaehdotusta Oulu2026:n avoin ohjelmahaku keräsi keväällä 2019?",
+      "options": [
+        "450",
+        "150",
+        "1 000",
+        "2 026"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako bändiä Hiukkavaaran vanhalla kasarmialueella toimi hakukirjan mukaan?",
+      "options": [
+        "250",
+        "50",
+        "25",
+        "1 000"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Millä nimellä Oulun katutanssikulttuuri tunnetaan Suomen katutanssipiireissä?",
+      "options": [
+        "Xulu",
+        "Oulu Flow",
+        "Northside",
+        "Pohjoisen bounce"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä maan kulttuuripääkaupungissa Rauhankone on hakukirjan mukaan esillä Oulun lisäksi vuonna 2026?",
+      "options": [
+        "Slovakian",
+        "Portugalin",
+        "Latvian",
+        "Viron"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Paljonko Oulu2026:n toimintamenoiksi hakukirjassa arvioitiin vuosina 2021–2027?",
+      "options": [
+        "50 miljoonaa euroa",
+        "20 miljoonaa euroa",
+        "12 miljoonaa euroa",
+        "100 miljoonaa euroa"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä kemiläisen yhtyeen solisti suunnitteli arktisen konsertin maailman suurimpaan lumilinnaan?",
+      "options": [
+        "Sonata Arctica",
+        "Nightwish",
+        "Lordi",
+        "Poets of the Fall"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä ilmiön ympärille Pudasjärven Syötteelle on kasvamassa tapahtumakokonaisuus?",
+      "options": [
+        "Ufohavaintojen",
+        "Revontulten",
+        "Karhujen",
+        "Keskiyön auringon"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä innovaatio on Tyrnävän PerunaGallerian tärkein vetonaula?",
+      "options": [
+        "Ilmaperuna",
+        "Lumiperuna",
+        "Avaruusperuna",
+        "Jääperuna"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä Euroopan valtatie kulkee Norjan Vardøstä Oulun kautta Kreikkaan asti?",
+      "options": [
+        "E75",
+        "E4",
+        "E8",
+        "E63"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä kaupungin kanssa Oulu järjestää Arktisen festivaalin vuosina 2024 ja 2026?",
+      "options": [
+        "Bodø",
+        "Tromsø",
+        "Kiiruna",
+        "Luulaja"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Missä kunnassa järjestetään IlmastoAreena?",
+      "options": [
+        "Iissä",
+        "Hailuodossa",
+        "Kempeleessä",
+        "Muhoksella"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako pysyvää taideteosta Climate Clock -lippulaivaohjelmassa tuotetaan Oulun seudulle?",
+      "options": [
+        "6",
+        "3",
+        "12",
+        "26"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Montako työntekijää Oulu2026-hakemusta valmisteli keväällä 2017 oman työnsä ohessa?",
+      "options": [
+        "2",
+        "5",
+        "14",
+        "20"
       ],
       "answer": 0
     }

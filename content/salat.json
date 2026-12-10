@@ -9,7 +9,9 @@
       { "q": "Mikä kastuu sitä enemmän, mitä enemmän se kuivaa?", "a": ["pyyhe", "pyyheliina", "käsipyyhe"] },
       { "q": "Mikä kiertää koko maailman, mutta pysyy aina nurkassa?", "a": ["postimerkki", "merkki"] },
       { "q": "Mikä on aina edessäsi, mutta jota et koskaan näe?", "a": ["tulevaisuus", "huominen"] },
-      { "q": "Mikä nousee, mutta ei koskaan laske?", "a": ["ikä", "ika"] }
+      { "q": "Mikä nousee, mutta ei koskaan laske?", "a": ["ikä", "ika"] },
+      { "q": "Olen pohjoisen musta kulta, ja Oulusta minua vietiin seitsemälle merelle. Mikä olen?", "a": ["terva", "puuterva", "tervaa"] },
+      { "q": "Minulla on kuusi sakaraa ja keskus. Kun sulan, minusta tulee oulu. Mikä olen?", "a": ["lumihiutale", "hiutale", "lumihiutaleet", "lumi"] }
     ]
   },
   "glogi": 100
