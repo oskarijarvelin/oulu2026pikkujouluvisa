@@ -381,6 +381,7 @@ function Center({ children }: { children: React.ReactNode }) {
 function Lobby({ db, players, joinUrl }: { db: Backend | null; players: Record<string, Player> | null | undefined; joinUrl: string }) {
   const avatars = useValue<Record<string, string>>(db, "avatars");
   const spots = useValue<Record<string, LobbySpot>>(db, "lobby");
+  const drawings = useValue<Record<string, string>>(db, "drawings");
   const list = Object.entries(players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
   const display = joinUrl.replace(/^https?:\/\//, "");
   return (
@@ -403,7 +404,7 @@ function Lobby({ db, players, joinUrl }: { db: Backend | null; players: Record<s
         <div className="relative min-h-[40vh] flex-1 rounded-[2rem] border-2 border-white/10 bg-white/[0.03]">
           <AnimatePresence>
             {list.map(([uid]) => (
-              <LobbyAvatar key={uid} uid={uid} avatarId={avatars?.[uid]} spot={spots?.[uid]} />
+              <LobbyAvatar key={uid} uid={uid} avatarId={avatars?.[uid]} drawing={drawings?.[uid]} spot={spots?.[uid]} />
             ))}
           </AnimatePresence>
         </div>
@@ -412,8 +413,8 @@ function Lobby({ db, players, joinUrl }: { db: Backend | null; players: Record<s
   );
 }
 
-function LobbyAvatar({ uid, avatarId, spot }: { uid: string; avatarId?: string; spot?: LobbySpot }) {
-  const a = avatarOf(avatarId, uid);
+function LobbyAvatar({ uid, avatarId, drawing, spot }: { uid: string; avatarId?: string; drawing?: string; spot?: LobbySpot }) {
+  const a = avatarOf(avatarId, uid, drawing);
   const p = spot && Number.isFinite(spot.x) ? spot : defaultSpot(uid);
   // Hyppy vain, jos se tapahtui tämän näkymän aikana (ei vanhoja hyppyjä sivun latauksessa)
   const [mountedAt] = useState(() => Date.now());
@@ -434,7 +435,7 @@ function LobbyAvatar({ uid, avatarId, spot }: { uid: string; avatarId?: string; 
           animate={jumpKey ? { y: [0, -70, 0], rotate: [0, -12, 12, 0], scale: [1, 1.25, 1] } : undefined}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <motion.div key={a.id} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.35 }}>
+          <motion.div key={a.img ? a.img.length : a.id} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.35 }}>
             <Avatar a={a} className="w-[9vmin] text-[9vmin]" />
           </motion.div>
         </motion.div>

@@ -14,7 +14,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, Math.round(v * 1000) / 1000
 export function LobbyPad({ db }: { db: Backend }) {
   const avatarId = useValue<string>(db, `avatars/${db.uid}`);
   const saved = useValue<LobbySpot>(db, `lobby/${db.uid}`);
-  const a = avatarOf(avatarId, db.uid);
+  const drawing = useValue<string>(db, `drawings/${db.uid}`);
+  const a = avatarOf(avatarId, db.uid, drawing);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [picking, setPicking] = useState(false);
   const [hop, setHop] = useState(0);
@@ -95,8 +96,12 @@ export function LobbyPad({ db }: { db: Backend }) {
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="w-full overflow-hidden">
             <AvatarPicker
               value={a.id}
+              drawing={drawing}
               onChange={(id) => {
                 db.set(`avatars/${db.uid}`, id).catch(() => {});
+              }}
+              onDrawn={(url) => {
+                db.set(`drawings/${db.uid}`, url).catch(() => {});
               }}
             />
           </motion.div>
