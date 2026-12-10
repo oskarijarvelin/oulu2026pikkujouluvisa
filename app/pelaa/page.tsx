@@ -7,6 +7,7 @@ import { COLORS, SHAPES } from "@/lib/show/types";
 import { cn } from "@/lib/utils";
 import { JailScreen, JoinForm, useMenuOpen, useMyTimeout } from "@/components/games/common";
 import type { Profile } from "@/lib/games/names";
+import { LobbyPad } from "@/components/show/lobby-pad";
 
 export default function PelaaPage() {
   const { db, error } = useBackend();
@@ -52,9 +53,7 @@ export default function PelaaPage() {
             className="flex flex-1 flex-col"
           >
             {jail && phase !== "final" && <JailScreen remaining={jail.remaining} by={jail.by} />}
-            {!jail && phase === "lobby" && (
-              <Message big="Olet mukana! 🎄" small="Peli alkaa pian" />
-            )}
+            {!jail && phase === "lobby" && <LobbyPad db={db} />}
             {!jail && phase === "round" && <Message big={state?.roundTitle || ""} small={state?.roundSubtitle || "Valmistaudu!"} />}
             {!jail && live && myAnswer && <Message big="Vastaus lähetetty ✔︎" small="Odotetaan muita…" />}
             {!jail && live && myAnswer === null && remaining <= 0 && <Message big="Aika loppui ⏰" small="" />}

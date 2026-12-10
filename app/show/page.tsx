@@ -28,8 +28,11 @@ import {
 } from "@/lib/show/sound";
 import { Confetti, CountdownRing, CountUp, Leaderboard, OptionBadge, Qr, Snow } from "@/components/show/ui";
 import { EventBanner, feedText, useNames, type FeedItem, type NameOf } from "@/components/games/common";
-import { handleOf, type Profile } from "@/lib/games/names";
+import type { Profile } from "@/lib/games/names";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/show/avatar";
+import type { Backend } from "@/lib/show/backend";
+import { avatarOf, defaultSpot, type LobbySpot } from "@/lib/show/avatars";
 
 export default function ShowPage() {
   const { db, error } = useBackend();
@@ -316,7 +319,7 @@ export default function ShowPage() {
           transition={{ duration: 0.45 }}
           className="relative z-10 flex min-h-screen flex-col px-[5vw] py-[4vh]"
         >
-          {phase === "lobby" && <Lobby players={players} joinUrl={joinUrl} title={content?.title} />}
+          {phase === "lobby" && <Lobby db={db} players={players} joinUrl={joinUrl} />}
           {phase === "round" && state && <RoundIntro state={state} />}
           {phase === "question" && state && question && (
             <QuestionView
@@ -376,50 +379,68 @@ function Center({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Lobby({
-  players,
-  joinUrl,
-  title,
-}: {
-  players: Record<string, Player> | null | undefined;
-  joinUrl: string;
-  title?: string;
-}) {
+function Lobby({ db, players, joinUrl }: { db: Backend | null; players: Record<string, Player> | null | undefined; joinUrl: string }) {
+  const avatars = useValue<Record<string, string>>(db, "avatars");
+  const spots = useValue<Record<string, LobbySpot>>(db, "lobby");
   const list = Object.entries(players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
   const display = joinUrl.replace(/^https?:\/\//, "");
   return (
-    <div className="grid flex-1 grid-cols-[auto_1fr] items-center gap-[5vw]">
-      <div className="flex flex-col items-center gap-6 rounded-3xl bg-white/10 p-8 backdrop-blur">
+    <div className="grid flex-1 grid-cols-[auto_1fr] gap-[4vw]">
+      <div className="flex flex-col items-center justify-center gap-6 self-center rounded-3xl bg-white/10 p-8 backdrop-blur">
         <Qr url={joinUrl} size={340} />
         <div className="text-center">
           <div className="text-xl opacity-70">Liity puhelimella</div>
           <div className="text-3xl font-bold">{display}</div>
         </div>
       </div>
-      <div className="flex h-full flex-col">
+      <div className="flex min-h-0 flex-col">
         <div className="text-2xl uppercase tracking-[0.3em] text-hilla">Oulu2026</div>
-        <h1 className="mb-6 text-[5.5vw] font-black leading-none">{title || "Pikkujouluvisa"}</h1>
-        <div className="mb-4 text-3xl">
+        <h1 className="mb-3 text-[5.5vw] font-black leading-none">Pikkujoulupeli</h1>
+        <div className="mb-3 text-3xl">
           <span className="font-bold text-hilla">{list.length}</span> pelaajaa mukana
+          <div className="text-xl opacity-60">{list.length > 0 ? "Liikuta kuvaasi puhelimella ja paina Hyppää!" : "Ensimmäinen liittyjä pääsee näyttämölle"}</div>
         </div>
-        <div className="flex flex-wrap content-start gap-3">
+        {/* Näyttämö: kuvat ilman nimiä tai tunnisteita, ks. lib/show/avatars.ts */}
+        <div className="relative min-h-[40vh] flex-1 rounded-[2rem] border-2 border-white/10 bg-white/[0.03]">
           <AnimatePresence>
-            {list.map(([uid, p], i) => (
-              <motion.span
-                key={uid}
-                initial={{ scale: 0, rotate: -10 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 260, damping: 15 }}
-                className="rounded-full px-5 py-2 text-2xl font-semibold"
-                style={{ background: COLORS[i % 4] }}
-              >
-                {handleOf(uid)}
-              </motion.span>
+            {list.map(([uid]) => (
+              <LobbyAvatar key={uid} uid={uid} avatarId={avatars?.[uid]} spot={spots?.[uid]} />
             ))}
           </AnimatePresence>
         </div>
       </div>
     </div>
+  );
+}
+
+function LobbyAvatar({ uid, avatarId, spot }: { uid: string; avatarId?: string; spot?: LobbySpot }) {
+  const a = avatarOf(avatarId, uid);
+  const p = spot && Number.isFinite(spot.x) ? spot : defaultSpot(uid);
+  // Hyppy vain, jos se tapahtui tämän näkymän aikana (ei vanhoja hyppyjä sivun latauksessa)
+  const [mountedAt] = useState(() => Date.now());
+  const jumpKey = spot?.j && spot.j > mountedAt - 2000 ? spot.j : 0;
+  const bob = useMemo(() => 2 + ((uid.charCodeAt(uid.length - 1) || 0) % 10) / 5, [uid]);
+  return (
+    <motion.div
+      className="absolute"
+      style={{ x: "-50%", y: "-50%" }}
+      initial={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, scale: 0, opacity: 0 }}
+      animate={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, scale: 1, opacity: 1 }}
+      exit={{ scale: 0, opacity: 0 }}
+      transition={{ type: "spring", stiffness: 120, damping: 16 }}
+    >
+      <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: bob, repeat: Infinity, ease: "easeInOut" }}>
+        <motion.div
+          key={jumpKey}
+          animate={jumpKey ? { y: [0, -70, 0], rotate: [0, -12, 12, 0], scale: [1, 1.25, 1] } : undefined}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
+          <motion.div key={a.id} initial={{ rotateY: 90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.35 }}>
+            <Avatar a={a} className="w-[9vmin] text-[9vmin]" />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 }
 

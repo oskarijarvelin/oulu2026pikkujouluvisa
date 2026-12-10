@@ -32,6 +32,24 @@
     "players": {
       ".read": "auth != null"
     },
+    "avatars": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length <= 20"
+      }
+    },
+    "lobby": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists()",
+        "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+        "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+        "j": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
     "show": {
       ".write": "auth != null && root.child('config/hostKey').exists() && root.child('hosts').child(auth.uid).val() === root.child('config/hostKey').val()",
       "state": {
