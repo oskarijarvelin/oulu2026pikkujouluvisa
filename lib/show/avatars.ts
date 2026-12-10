@@ -2,7 +2,8 @@
 // EI koskaan nimimerkin tai tunnisteen (handleOf) vieressä: muuten aulassa liikkuva kuva paljastaisi, kuka on kuka.
 //
 // Tietokanta:
-//   avatars/{uid}  – kuvan tunniste (merkkijono), kaikki kirjautuneet voivat lukea
+//   avatars/{uid}  – kuvan tunniste (merkkijono), kaikki kirjautuneet voivat lukea. "piirros" = oma piirros
+//   drawings/{uid} – oma piirros data-URL-muodossa (pieni WebP/PNG), kaikki kirjautuneet voivat lukea
 //   lobby/{uid}    – { x, y, j? } sijainti aulan näytöllä (0–1) ja viimeisimmän hypyn aikaleima
 
 export interface AvatarDef {
@@ -10,7 +11,13 @@ export interface AvatarDef {
   emoji: string;
   bg: string;
   label: string;
+  /** Oma piirros (data-URL) emojin sijaan */
+  img?: string;
 }
+
+export const DRAWN_ID = "piirros";
+/** Piirroksen enimmäiskoko merkkeinä (sama raja tietokannan säännöissä) */
+export const DRAWING_MAX_CHARS = 60000;
 
 export const AVATARS: AvatarDef[] = [
   { id: "pukki", emoji: "🎅", bg: "#F1334B", label: "Joulupukki" },
@@ -48,12 +55,17 @@ function hash(s: string) {
 }
 
 /** Valittu kuva, tai uid:stä johdettu oletuskuva jos pelaaja ei ole valinnut */
-export function avatarOf(id: string | null | undefined, uid: string): AvatarDef {
+export function avatarOf(id: string | null | undefined, uid: string, drawing?: string | null): AvatarDef {
+  if (id === DRAWN_ID && isDrawing(drawing)) return { id: DRAWN_ID, emoji: "", bg: "#FFFFFF", label: "Oma piirros", img: drawing };
   return (id && BY_ID[id]) || AVATARS[hash(uid) % AVATARS.length];
 }
 
 export function isAvatarId(id: unknown): id is string {
   return typeof id === "string" && id in BY_ID;
+}
+
+export function isDrawing(v: unknown): v is string {
+  return typeof v === "string" && v.startsWith("data:image/") && v.length <= DRAWING_MAX_CHARS;
 }
 
 export function randomAvatarId() {

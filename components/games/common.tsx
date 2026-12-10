@@ -1,6 +1,6 @@
 "use client";
 import { AvatarPicker } from "@/components/show/avatar";
-import { randomAvatarId } from "@/lib/show/avatars";
+import { DRAWN_ID, randomAvatarId } from "@/lib/show/avatars";
 import { useEffect, useMemo, useState } from "react";
 import type { Backend } from "@/lib/show/backend";
 import { useBackend, useNow, useValue } from "@/lib/show/hooks";
@@ -101,6 +101,7 @@ export function JoinForm({ db }: { db: Backend }) {
   const [realName, setRealName] = useState("");
   const [hint, setHint] = useState("");
   const [avatar, setAvatar] = useState(randomAvatarId);
+  const [drawing, setDrawing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -118,6 +119,7 @@ export function JoinForm({ db }: { db: Backend }) {
           localStorage.setItem("playerName", shortName(realName));
           try {
             // Profiilikuva on julkinen (näkyy show'n aulassa), joten se kirjoitetaan suoraan omaan polkuun
+            if (avatar === DRAWN_ID && drawing) await db.set(`drawings/${db.uid}`, drawing).catch(() => {});
             await db.set(`avatars/${db.uid}`, avatar).catch(() => {});
             await gameAction(db, { action: "register", nick, realName, hint });
           } catch (er: any) {
@@ -134,7 +136,7 @@ export function JoinForm({ db }: { db: Backend }) {
         </p>
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">Valitse profiilikuva</span>
-          <AvatarPicker value={avatar} onChange={setAvatar} />
+          <AvatarPicker value={avatar} onChange={setAvatar} drawing={drawing} onDrawn={setDrawing} />
           <span className="text-xs leading-snug opacity-70">
             Kuvasi pääsee show-pelin odotusaulaan isolle näytölle, jossa voit liikutella sitä puhelimella. Kuva ei näy nimimerkkisi kanssa.
           </span>
