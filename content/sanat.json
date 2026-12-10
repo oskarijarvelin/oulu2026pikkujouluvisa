@@ -14,10 +14,14 @@
     { "id": "s13", "sana": "REVONTULET", "vihje": "Aurora Revelare paljastaa niiden salaisuudet", "points": 80 },
     { "id": "s14", "sana": "ILMAKITARA", "vihje": "Soitin, jonka MM-kisat pidetään Oulussa", "points": 80 },
     { "id": "s15", "sana": "RAUHANKONE", "vihje": "Tekoälyä hyödyntävä lippulaivateos", "points": 80 },
+    { "id": "s16", "sana": "AVAJAISET", "vihje": "Vuosi 2026 alkoi Oulussa näiden festareiden voimin", "points": 80 },
+    { "id": "s17", "sana": "LUMIPALLO", "vihje": "Joulukuun musikaali Ouluhallissa", "points": 80 },
+    { "id": "s18", "sana": "HÖYRYLAIVA", "vihje": "Oulujärvellä teatteria esitettiin sen kannella", "points": 80 },
+    { "id": "s19", "sana": "METALLIKAUSI", "vihje": "Näyttely, joka sukelsi raskaan musiikin syvyyksiin", "points": 100 },
     { "id": "s12", "sana": "KULTTUURIPÄÄKAUPUNKI", "vihje": "Sitä Oulu on vuonna 2026", "points": 150 }
   ],
   "haku": {
-    "sanat": ["JOULU", "LAHJA", "TONTTU", "SAAMI", "PORO", "LUMO", "TÄHTI", "KYNTTILÄ", "MANTELI", "PIPARI", "GLÖGI", "SAUNA"],
+    "sanat": ["JOULU", "LAHJA", "TONTTU", "SAAMI", "PORO", "LUMO", "TÄHTI", "KYNTTILÄ", "MANTELI", "KOTILO", "GLÖGI", "SAUNA"],
     "points": 40,
     "bonus": 300
   }

@@ -108,13 +108,13 @@
     "hint": "Selvitä ensin istumajärjestys: kuka voi istua vasemmassa reunassa?"
   },
   {
-    "id": "stream",
+    "id": "kotilo",
     "kind": "oulu",
-    "title": "Lastenkulttuurikeskus",
-    "text": "Oulun uuden lastenkulttuurikeskuksen nimi syntyy, kun STEAM-sanaan (tiede, teknologia, insinööritaito, taide, matematiikka) lisätään yksi kirjain lukemisen kunniaksi. Mikä nimi on?",
-    "answers": ["stream"],
+    "title": "Kirjaston kätkö",
+    "text": "Keskustakirjasto Saareen avautui avajaisviikonloppuna 16.1.2026 uusi lastenkulttuurikeskus. Hakukirjassa sitä kaavailtiin nimellä STREAM, mutta nimeksi tuli jotain ihan muuta. Mikä?",
+    "answers": ["kotilo", "lastenkulttuurikeskus kotilo"],
     "points": 100,
-    "hint": "Lukeminen on englanniksi Reading."
+    "hint": "Etana kantaa sitä selässään."
   },
   {
     "id": "pikisaari",

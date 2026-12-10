@@ -228,6 +228,51 @@
           "type": "vote",
           "text": "Kuka meistä on tänään ensimmäisenä tanssilattialla?",
           "optionsFrom": "players"
+        },
+        {
+          "id": "tapahtumakavija",
+          "type": "vote",
+          "text": "Kuka meistä näki vuonna 2026 eniten Oulu2026-tapahtumia?",
+          "optionsFrom": "players"
+        }
+      ]
+    },
+    {
+      "title": "Kulttuuripääkaupunkivuosi",
+      "subtitle": "Muistatko, mitä Oulussa tapahtui vuonna 2026?",
+      "questions": [
+        {
+          "id": "avajaiskaynnit",
+          "type": "closest",
+          "text": "Avajaisfestarit 16.–18.1. keräsivät yli kuinka monta käyntiä?",
+          "correct": 250000,
+          "unit": "käyntiä",
+          "fact": "Yli 250 000 käyntiä noin 200 tapahtumassa."
+        },
+        {
+          "id": "vuoden-kulku",
+          "type": "order",
+          "text": "Järjestä vuoden 2026 tapahtumat",
+          "orderHint": "Vanhimmasta uusimpaan",
+          "items": [
+            "Avajaisfestarit",
+            "Solstice Rukatunturin huipulla",
+            "Björk-näyttely avautuu",
+            "Lumipallo-musikaalin ensi-ilta"
+          ],
+          "fact": "16.1., juhannus, 13.11. ja 4.12."
+        },
+        {
+          "id": "vuoden-hetki",
+          "type": "vote",
+          "text": "Mikä oli vuoden 2026 paras Oulu2026-hetki?",
+          "options": [
+            "Avajaisfestarit",
+            "Solstice Rukalla",
+            "Lumo Art & Tech",
+            "Björk-näyttely",
+            "Lumipallo-musikaali"
+          ]
         }
       ]
     },
