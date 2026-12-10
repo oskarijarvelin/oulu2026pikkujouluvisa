@@ -18,7 +18,13 @@ function localStore(db: Backend): Store {
 /** Kutsuu pelipalvelinta. Paikallisessa testitilassa logiikka ajetaan selaimessa. */
 export async function gameAction<T = any>(db: Backend, action: GameAction): Promise<T> {
   if (db.kind === "local") {
-    if (!localBanks) localBanks = fetch("/api/dev-content").then((r) => r.json());
+    if (!localBanks)
+      localBanks = fetch("/api/dev-content").then((r) => {
+        // Tuotannossa kysymyspankit eivät ole selaimen haettavissa
+        if (!r.ok) throw new Error("Paikallinen testitila ei toimi tässä osoitteessa. Poistu testitilasta: lisää osoitteeseen ?local=0");
+        return r.json();
+      });
+    localBanks.catch(() => (localBanks = null));
     try {
       return await runAction(localStore(db), db.uid, await localBanks, action);
     } catch (e: any) {

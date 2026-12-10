@@ -114,7 +114,10 @@ export async function chatSend(store: Store, uid: string, bank: SalatBank | unde
 
   // 3. /glögi
   if (text.startsWith("/")) {
-    if (bank && (norm === "glogi" || norm === "glögi")) {
+    // Ilman pankkia ollaan paikallisessa testitilassa tuotannossa, jossa salaisuudet eivät ole saatavilla
+    if (!bank) throw new GameError("Komennot eivät toimi paikallisessa testitilassa");
+    // Hyväksy myös taivutukset ja venytykset: /glögiä, /glögii …
+    if (norm.startsWith("glogi")) {
       const r = await claimOnce(store, uid, "glogi", bank.glogi);
       return { posted: false, effect: "glogi" as ChatEffect, points: r.points, first: r.first };
     }
