@@ -5,14 +5,38 @@
   "poliisi": {
     "points": 150,
     "arvoitukset": [
-      { "q": "Mitä enemmän sitä otat, sitä enemmän jätät jälkeesi. Mikä se on?", "a": ["askel", "askeleet", "askelia", "askeleita"] },
-      { "q": "Mikä kastuu sitä enemmän, mitä enemmän se kuivaa?", "a": ["pyyhe", "pyyheliina", "käsipyyhe"] },
-      { "q": "Mikä kiertää koko maailman, mutta pysyy aina nurkassa?", "a": ["postimerkki", "merkki"] },
-      { "q": "Mikä on aina edessäsi, mutta jota et koskaan näe?", "a": ["tulevaisuus", "huominen"] },
-      { "q": "Mikä nousee, mutta ei koskaan laske?", "a": ["ikä", "ika"] },
-      { "q": "Olen pohjoisen musta kulta, ja Oulusta minua vietiin seitsemälle merelle. Mikä olen?", "a": ["terva", "puuterva", "tervaa"] },
-      { "q": "Minulla on kuusi sakaraa ja keskus. Kun sulan, minusta tulee oulu. Mikä olen?", "a": ["lumihiutale", "hiutale", "lumihiutaleet", "lumi"] },
-      { "q": "Juhannuksena Rukatunturin huipulla juhlitaan festivaalia, jonka nimi tarkoittaa englanniksi päivänseisausta. Mikä festivaali?", "a": ["solstice", "solstice festival"] }
+      {
+        "q": "Mitä enemmän sitä otat, sitä enemmän jätät jälkeesi. Mikä se on?",
+        "a": ["askel", "askeleet", "askelia", "askeleita", "jalanjälki", "jalanjäljet", "jalanjälkiä"]
+      },
+      {
+        "q": "Mikä kastuu sitä enemmän, mitä enemmän se kuivaa?",
+        "a": ["pyyhe", "pyyheliina", "käsipyyhe", "kylpypyyhe", "pyyhkeet"]
+      },
+      {
+        "q": "Minulla on neulat, mutta en ompele. Seison nurkassa koko joulun. Mikä olen?",
+        "a": ["joulukuusi", "kuusi", "kuusipuu", "joulupuu"]
+      },
+      {
+        "q": "Mikä on aina edessäsi, mutta et koskaan näe sitä?",
+        "a": ["tulevaisuus", "huominen", "tuleva"]
+      },
+      {
+        "q": "Mikä nousee, mutta ei koskaan laske?",
+        "a": ["ikä", "ika", "vuodet", "ikäsi"]
+      },
+      {
+        "q": "Olen pohjoisen musta kulta, ja Oulusta minua vietiin seitsemälle merelle. Mikä olen?",
+        "a": ["terva", "puuterva", "tervaa"]
+      },
+      {
+        "q": "Minulla on kuusi sakaraa, enkä ole koskaan kahdesti samanlainen. Kun sulan, minusta tulee oulu – ainakin saameksi. Mikä olen?",
+        "a": ["lumihiutale", "hiutale", "lumihiutaleet", "lumi"]
+      },
+      {
+        "q": "Olen pitkä nuorena ja lyhyt vanhana. Loistan vain, kun minut sytytetään. Mikä olen?",
+        "a": ["kynttilä", "kynttilät", "kynttila", "joulukynttilä"]
+      }
     ]
   },
   "glogi": 100
