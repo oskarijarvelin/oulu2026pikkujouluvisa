@@ -299,6 +299,56 @@
         "Joulun kellot"
       ],
       "answer": 1
+    },
+    {
+      "text": "Kuinka monta kuntaa oli mukana Oulu2026-hankkeen esihakuvaiheessa?",
+      "options": [
+        "32",
+        "37",
+        "40",
+        "41"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä seuraavista EI ole Oulu2026-teema?",
+      "options": [
+        "Valovoimainen Oulu",
+        "Rohkeasti reunalla",
+        "Vastakohtien voima",
+        "Villisti kaupunki"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuka oli Vuosi vaihtuu: Oulu2026 -shown virallinen DJ?",
+      "options": [
+        "DJ Kaasi",
+        "DJ Orkidea",
+        "DJ Jori Hulkkonen",
+        "DJ ESC"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minne Faravidin maa sijoittui?",
+      "options": [
+        "Raksilan markettialueelle",
+        "Toppilan AaltoSiiloon",
+        "Keskustakirjasto Saareen",
+        "Oulun teatteriin"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä seuraavista EI ole Jakob Kudsk Steensenin taideteos?",
+      "options": [
+        "Aurora Borns",
+        "Boreal Dreams",
+        "Liminal Lands",
+        "Berl-Berl"
+      ],
+      "answer": 0
     }
   ],
   "haaste": [
@@ -901,6 +951,76 @@
         "Viulua"
       ],
       "answer": 1
+    },
+    {
+      "text": "Kuinka monta prosenttia Oulu2026:n menoista hakukirja tavoitteli katettavan yksityisellä rahoituksella?",
+      "options": [
+        "12 %",
+        "20 %",
+        "10 %",
+        "15 %"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Millä keinolla Oulu2026 EI hakukirjan mukaan hurmaa kansainvälistä yleisöä?",
+      "options": [
+        "Kulttuuri-ilmastonmuutoksella",
+        "Pohjoisella sijainnilla",
+        "Alueen yhteisellä matkailustrategialla",
+        "Etäosallistumismahdollisuuksilla"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä seuraavista EI kuulu Oulu2026:n viestintästrategiaan?",
+      "options": [
+        "2 026 tarinaa",
+        "Aidosti ihmiseltä ihmiselle",
+        "Lapsilähtöistä viestintää",
+        "Pohjoisen voimaa"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mikä oli Rauhankoneen kerroksia -teoksen toteuttaneen kollektiivin nimi?",
+      "options": [
+        "Ekho",
+        "Peace",
+        "Mist",
+        "Rink"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Mihin Climate Clock -teosta EI tullut?",
+      "options": [
+        "Iihin",
+        "Haukiputaalle",
+        "Oulunsaloon",
+        "Ylikiiminkiin"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuka ohjasi Lumipallo-musikaalin?",
+      "options": [
+        "Paul Garrington",
+        "Douglas Pashley",
+        "Nicky Shaw",
+        "Johan Storgård"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuinka kauan Beyond the Sky -konsertti kesti?",
+      "options": [
+        "Noin 45 min, ei väliaikaa",
+        "Noin 90 min, väliajalla",
+        "Noin 60 min, ei väliaikaa",
+        "Noin 120 min, väliajalla"
+      ],
+      "answer": 0
     }
   ]
 }

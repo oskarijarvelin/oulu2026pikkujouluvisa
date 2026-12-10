@@ -39,3 +39,6 @@ next-env.d.ts
 firebase-debug.log
 database-debug.log
 .firebase/
+
+# Viime vuoden visojen arkisto: sisältää työkavereiden nimiä, ei julkiseen repoon
+content/arkisto/

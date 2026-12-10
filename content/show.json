@@ -1,5 +1,5 @@
 {
-  "title": "Oulu2026-pikkujouluvisa",
+  "title": "Oulu2026-pikkujouluvisa ",
   "rounds": [
     {
       "title": "Lämmittely",
@@ -41,6 +41,19 @@
           "text": "Mikä on Oulu2026-kulttuuripääkaupunkivuoden teema?",
           "options": ["Pohjoinen valo", "Rajaton Pohjoinen", "Kulttuurinen ilmastonmuutos", "Valoa pimeyteen"],
           "answer": 2
+        },
+        {
+          "id": "sata-prosenttia",
+          "type": "choice",
+          "text": "Miten esiintyjät valittiin 100 % Oulu -teokseen?",
+          "options": [
+            "Avoimella casting-tilaisuudella",
+            "Satunnaislukugeneraattorilla",
+            "Tilastollisen ketjureaktion avulla",
+            "Henkilötunnusarpajaisilla"
+          ],
+          "answer": 2,
+          "fact": "Viime vuoden pikkujoulujen tapahtumakalenterivisasta"
         }
       ]
     },
@@ -65,10 +78,7 @@
           "id": "jouluyo",
           "type": "choice",
           "text": "Mikä joululaulu soi kelloilla?",
-          "melody": {
-            "bpm": 190,
-            "notes": "G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6"
-          },
+          "melody": { "bpm": 190, "notes": "G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6" },
           "durationSec": 20,
           "options": ["Jouluyö, juhlayö", "Joy to the World", "Maa on niin kaunis", "Kulkuset"],
           "answer": 0,
@@ -128,6 +138,14 @@
           "text": "Montako asukasta Oulussa on (noin, vuoden 2024 lopussa)?",
           "correct": 216000,
           "unit": "asukasta"
+        },
+        {
+          "id": "vapaaehtoiset",
+          "type": "closest",
+          "text": "Kuinka monta vapaaehtoista Oulu2026 tavoitteli mukaan hakukirjassaan?",
+          "correct": 20000,
+          "unit": "vapaaehtoista",
+          "fact": "Viime vuoden pikkujoulujen hakukirjavisasta"
         }
       ]
     },
