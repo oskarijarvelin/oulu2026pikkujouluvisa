@@ -306,23 +306,27 @@ function Haku({ db, data, reload }: { db: Backend; data: SanatView["haku"]; relo
   const [start, setStart] = useState<Cell | null>(null);
   const [end, setEnd] = useState<Cell | null>(null);
   const [msg, setMsg] = useState<Msg>(null);
-  const [busy, setBusy] = useState(false);
+  // Tarkistettavana oleva viiva näkyy heti, ja löydetty sana väritetään ennen palvelimen uudelleenlatausta
+  const [pending, setPending] = useState<Cell[] | null>(null);
+  const [localFound, setLocalFound] = useState<Record<string, number[]>>({});
   const dragging = useRef(false);
   const moved = useRef(false);
+  useEffect(() => setLocalFound({}), [data.found]);
 
   // Löydettyjen sanojen ruudut → värin indeksi
   const foundCells = useMemo(() => {
     const m = new Map<string, number>();
     data.words.forEach((w, wi) => {
-      const l = data.found[w];
+      const l = data.found[w] || localFound[w];
       if (!l) return;
       lineCells({ x: l[0], y: l[1] }, { x: l[2], y: l[3] })?.forEach((c) => m.set(`${c.x},${c.y}`, wi));
     });
     return m;
-  }, [data.found, data.words]);
+  }, [data.found, data.words, localFound]);
 
   const sel = start && end ? lineCells(start, end) : start ? [start] : null;
   const selSet = new Set((sel || []).map((c) => `${c.x},${c.y}`));
+  const pendingSet = new Set((pending || []).map((c) => `${c.x},${c.y}`));
   const selWord = (sel || []).map((c) => grid[c.y * n + c.x]).join("");
 
   const cellAt = (e: React.PointerEvent): Cell | null => {
@@ -337,7 +341,7 @@ function Haku({ db, data, reload }: { db: Backend; data: SanatView["haku"]; relo
     setStart(null);
     setEnd(null);
     if (!cells || cells.length < 2) return;
-    setBusy(true);
+    setPending(cells);
     setMsg(null);
     try {
       const r = await gameAction<{ found: string | null; points?: number; bonus?: number; already?: boolean }>(db, {
@@ -347,17 +351,17 @@ function Haku({ db, data, reload }: { db: Backend; data: SanatView["haku"]; relo
       if (!r.found) setMsg({ ok: false, text: `${cells.map((c) => grid[c.y * n + c.x]).join("")} ei ole listalla` });
       else if (r.already) setMsg({ ok: false, text: `${r.found} on jo löydetty` });
       else {
+        setLocalFound((cur) => ({ ...cur, [r.found as string]: [a.x, a.y, b.x, b.y] }));
         setMsg({ ok: true, text: r.bonus ? `${r.found}! Kaikki löydetty: +${r.points} p ja bonus +${r.bonus} p 🏆` : `${r.found}! +${r.points} p 🎉` });
         reload();
       }
     } catch (e: any) {
       setMsg({ ok: false, text: e.message });
     }
-    setBusy(false);
+    setPending((cur) => (cur === cells ? null : cur));
   };
 
   const onDown = (e: React.PointerEvent) => {
-    if (busy) return;
     const c = cellAt(e);
     if (!c) return;
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
@@ -377,6 +381,8 @@ function Haku({ db, data, reload }: { db: Backend; data: SanatView["haku"]; relo
     const c = cellAt(e);
     if (!c || (c.x === start.x && c.y === start.y)) return;
     moved.current = true;
+    // Piirrä uudelleen vain, kun sormi siirtyy toiseen ruutuun
+    if (end && end.x === c.x && end.y === c.y) return;
     if (lineCells(start, c)) setEnd(c);
   };
   const onUp = () => {
@@ -407,14 +413,15 @@ function Haku({ db, data, reload }: { db: Backend; data: SanatView["haku"]; relo
             y = Math.floor(k / n);
           const f = foundCells.get(`${x},${y}`);
           const s = selSet.has(`${x},${y}`);
+          const p = !s && pendingSet.has(`${x},${y}`);
           return (
             <div
               key={k}
               data-x={x}
               data-y={y}
               className={cn(
-                "flex aspect-square items-center justify-center rounded-md text-[clamp(0.8rem,4.2vw,1.25rem)] font-bold text-yotaivas transition-colors",
-                s ? "scale-110 bg-yotaivas text-valkoinen" : f !== undefined ? FOUND_COLORS[f % FOUND_COLORS.length] : ""
+                "flex aspect-square items-center justify-center rounded-md text-[clamp(0.8rem,4.2vw,1.25rem)] font-bold text-yotaivas",
+                s ? "scale-110 bg-yotaivas text-valkoinen" : p ? "bg-yotaivas/40 text-valkoinen" : f !== undefined ? FOUND_COLORS[f % FOUND_COLORS.length] : ""
               )}
             >
               {ch}
