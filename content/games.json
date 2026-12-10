@@ -459,6 +459,46 @@
         "Pronssikauden"
       ],
       "answer": 0
+    },
+    {
+      "text": "Kuka avasi Euroopan kulttuuripääkaupunkivuoden Oulussa tammikuussa 2026?",
+      "options": [
+        "Presidentti Alexander Stubb",
+        "Presidentti Sauli Niinistö",
+        "Presidentti Tarja Halonen",
+        "Pääministeri Petteri Orpo"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Missä Lumipallo-musikaali esitettiin joulukuussa 2026?",
+      "options": [
+        "Ouluhallissa",
+        "Kulttuuritalo Valveella",
+        "Tiedekeskus Tietomaassa",
+        "Oulun teatterissa"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kenen islantilaisen artistin näyttely avautui Oulussa marraskuussa 2026?",
+      "options": [
+        "Björkin",
+        "Sigur Rósin",
+        "Ólafur Arnaldsin",
+        "Of Monsters and Menin"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minne Solstice-festivaali vei festarikansan juhannuksena 2026?",
+      "options": [
+        "Rukatunturin huipulle",
+        "Nallikarin rantaan",
+        "Syötteen tunturiin",
+        "Hailuodon majakalle"
+      ],
+      "answer": 0
     }
   ],
   "haaste": [
@@ -1133,7 +1173,7 @@
       "answer": 0
     },
     {
-      "text": "Mitä lastenkulttuurikeskus STREAMin nimen R-kirjain tarkoittaa?",
+      "text": "Hakukirjassa uutta lastenkulttuurikeskusta kaavailtiin nimellä STREAM. Mitä nimen R-kirjain tarkoitti?",
       "options": [
         "Lukemista (Reading)",
         "Robotiikkaa",
@@ -1289,6 +1329,56 @@
         "5",
         "14",
         "20"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Kuinka monta kuuntelupaikkaa Ekouteria 2026 -hanke käsitti?",
+      "options": [
+        "40",
+        "20",
+        "32",
+        "50"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä kaupungin Fotografiska teki PLAY-näyttelyn yhdessä Oulu2026:n kanssa?",
+      "options": [
+        "Tallinnan",
+        "Tukholman",
+        "New Yorkin",
+        "Berliinin"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Missä The Logos -teos muutti avaruuden radiopurkauksia äänitaiteeksi?",
+      "options": [
+        "Oulun tuomiokirkossa",
+        "Ouluhallissa",
+        "Tiedekeskus Tietomaassa",
+        "Kulttuuritalo Valveella"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Millä järvellä Oulu2026-ohjelman höyrylaivateatteri esitettiin?",
+      "options": [
+        "Oulujärvellä",
+        "Pyhäjärvellä",
+        "Kiantajärvellä",
+        "Nuasjärvellä"
+      ],
+      "answer": 0
+    },
+    {
+      "text": "Minkä kulttuurin juhlaa Oulu2026-ohjelman Dálvemánnu on?",
+      "options": [
+        "Saamelaiskulttuurin",
+        "Romanikulttuurin",
+        "Karjalaisen kulttuurin",
+        "Kveenikulttuurin"
       ],
       "answer": 0
     }
