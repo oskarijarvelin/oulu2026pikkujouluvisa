@@ -1,73 +1,90 @@
 {
-  "title": "Oulu2026-pikkujouluvisa ",
+  "title": "Oulu2026-pikkujouluvisa",
   "rounds": [
     {
-      "title": "Lämmittely",
-      "subtitle": "Nopeus palkitaan: mitä aiemmin vastaat, sitä enemmän pisteitä",
+      "title": "Lämmittelykierros",
+      "subtitle": "Oletko valmis pelaamaan?",
       "questions": [
         {
-          "id": "korvatunturi",
+          "id": "k-mxhurzbdqxc",
           "type": "choice",
-          "text": "Missä joulupukki suomalaisen perinteen mukaan asuu?",
-          "options": ["Rovaniemellä", "Korvatunturilla", "Saariselällä", "Kilpisjärvellä"],
-          "answer": 1,
-          "fact": "Korvatunturi on Savukoskella, aivan Venäjän rajan tuntumassa."
-        },
-        {
-          "id": "toripolliisi",
-          "type": "choice",
-          "text": "Mikä on Oulun torin kuuluisan patsaan nimi?",
-          "options": ["Torikauppias", "Toripolliisi", "Kauppatorin Kalle", "Rantapoliisi"],
+          "text": "Mikä olikaan pikkujoulutilamme virallinen nimi?",
+          "options": ["Koskensauna", "Koskenjuhla", "Koskenkorva", "Koskenpidot"],
           "answer": 1
         },
         {
-          "id": "kfc",
-          "type": "choice",
-          "text": "Missä maassa on jouluperinne syödä KFC:n friteerattua kanaa?",
-          "options": ["Yhdysvallat", "Etelä-Korea", "Japani", "Australia"],
-          "answer": 2,
-          "fact": "Perinne sai alkunsa KFC:n mainoskampanjasta 1970-luvulla."
+          "id": "k-mxhv6eltove",
+          "type": "closest",
+          "text": "Montako päivää vuotta 2026 on jäljellä tämän päivän jälkeen?",
+          "unit": "päivää",
+          "correct": 20,
+          "durationSec": 15
         },
         {
-          "id": "joulutorttu",
-          "type": "choice",
-          "text": "Mikä on joulutortun perinteinen täyte?",
-          "options": ["Omenahillo", "Luumuhillo", "Mustikkahillo", "Vadelmahillo"],
-          "answer": 1
+          "id": "k-mxhvk0usjlk",
+          "type": "order",
+          "text": "Järjestä omat tuotantomme aikajärjestykseen",
+          "items": ["Avajaisfestarit", "Elojazz Village", "Kesäillan Kattaus", "Lumo Art & Tech Festival"],
+          "orderHint": "Vanhimmasta uusimpaan"
         },
         {
-          "id": "teema",
-          "type": "choice",
-          "text": "Mikä on Oulu2026-kulttuuripääkaupunkivuoden teema?",
-          "options": ["Pohjoinen valo", "Rajaton Pohjoinen", "Kulttuurinen ilmastonmuutos", "Valoa pimeyteen"],
-          "answer": 2
-        },
-        {
-          "id": "sata-prosenttia",
-          "type": "choice",
-          "text": "Miten esiintyjät valittiin 100 % Oulu -teokseen?",
+          "id": "k-mxhvxwwnidi",
+          "type": "vote",
+          "text": "Mikä on ollut vuoden paras näyttelymme?",
           "options": [
-            "Avoimella casting-tilaisuudella",
-            "Satunnaislukugeneraattorilla",
-            "Tilastollisen ketjureaktion avulla",
-            "Henkilötunnusarpajaisilla"
-          ],
-          "answer": 2,
-          "fact": "Viime vuoden pikkujoulujen tapahtumakalenterivisasta"
-        },
-        {
-          "id": "oulun-nimi",
-          "type": "choice",
-          "text": "Mitä saamen sana, josta Oulun nimi hakukirjan mukaan tulee, tarkoittaa?",
-          "options": ["Jokisuuta", "Sulanutta lunta tai tulvavettä", "Tervasatamaa", "Pohjoista kaupunkia"],
-          "answer": 1,
-          "fact": "Oulun saamelaisyhteisö on hakukirjan mukaan Suomen suurin."
+            "Fotografiska Tallinn: PLAY",
+            "Ekho: Rauhankoneen kerroksia",
+            "Eanangiella – Maan kieli",
+            "Jakob Kudsk Steensen: Kuuttaren Puutarha"
+          ]
         }
       ]
     },
     {
-      "title": "Äänikierros",
-      "subtitle": "Kuuntele tarkkaan, mikä joululaulu soi!",
+      "title": "Lumipallo-kierros",
+      "subtitle": "Kuka seurasi musikaalia ajatuksen kanssa?",
+      "questions": [
+        {
+          "id": "k-mxhvg7x5ysc",
+          "type": "choice",
+          "text": "Kuka EI näyttele Lumipallo-musikaalissa principal-roolia?",
+          "options": ["Mia Hafrén", "Mika Nuojua", "Veeti Laasila", "Reeta Vestman"],
+          "answer": 3,
+          "fact": "Reeta Vestman näyttelee ensemblessa ja on lisäksi Louhen understudy."
+        },
+        {
+          "id": "k-mxhwbtfizj0",
+          "type": "vote",
+          "text": "Mikä on suosikkisi Lumipallon principal-rooleista?",
+          "options": [
+            "Krista (Petra Pääkkönen)",
+            "Louhi (Saara Aalto)",
+            "Santa (Kristo Salminen)",
+            "Tiera (Veeti Laasila)",
+            "Hjalmiina (Mia Hafrén)",
+            "Untamo (Mika Nuojua)"
+          ]
+        },
+        {
+          "id": "k-mxhwfocv4rs",
+          "type": "order",
+          "text": "Missä järjestyksessä roolihahmot esitellään musikaalissa?",
+          "items": ["Krista", "Hjalmiina", "Santa", "Louhi", "Untamo", "Tiera"],
+          "orderHint": "Ensimmäisestä viimeiseen",
+          "durationSec": 45
+        },
+        {
+          "id": "k-mxhwholsvyv",
+          "type": "closest",
+          "text": "Montako langatonta mikrofonia musikaalin roolihahmoilla on käytössä yhteensä, principal-roolien varamikrofonit mukaan lukien?",
+          "correct": 28,
+          "unit": "mikrofonia"
+        }
+      ]
+    },
+    {
+      "title": "Musakierros",
+      "subtitle": "Tunnistatko biisit?",
       "questions": [
         {
           "id": "kulkuset",
@@ -122,77 +139,71 @@
       ]
     },
     {
-      "title": "Arvaa lähimmäksi",
-      "subtitle": "Vastaa numerolla. Lähimmät saavat pisteet, tarkka osuma 1000!",
+      "title": "Teknisen tuottajan erikoiskierros",
+      "subtitle": "Tekniset tuottajat tietää ja loput arvailee",
       "questions": [
         {
-          "id": "12days",
-          "type": "closest",
-          "text": "Montako lahjaa saadaan yhteensä The Twelve Days of Christmas -laulussa?",
-          "correct": 364,
-          "unit": "lahjaa",
-          "fact": "1 + 3 + 6 + … + 78 = 364, eli lähes yksi joka päivälle."
+          "id": "k-mxhxdjzbtlf",
+          "type": "choice",
+          "text": "Millä laitteella Oskari ei ole päässyt ajamaan työtehtävien parissa tänä vuonna?",
+          "options": ["Pakettiautolla", "Trukilla", "Kuukulkijalla", "Etukuormaajalla"],
+          "answer": 3
         },
         {
-          "id": "kuusi",
+          "id": "k-mxhxfq3f6nl",
           "type": "closest",
-          "text": "Minä vuonna Suomen ensimmäinen joulukuusi tiettävästi pystytettiin?",
-          "correct": 1829,
-          "fact": "Paroni Klinckowström pystytti kuusen Helsingissä vuonna 1829."
+          "text": "Mikä on Tarkastamon lattian suurin sallittu pintakuorma?",
+          "correct": 600,
+          "unit": "kg/m²",
+          "fact": "Vertailun vuoksi Genie Z-30 -kuukulkija painaa 6 500 kg."
         },
         {
-          "id": "ouluasukkaat",
-          "type": "closest",
-          "text": "Montako asukasta Oulussa on (noin, vuoden 2024 lopussa)?",
-          "correct": 216000,
-          "unit": "asukasta"
+          "id": "k-mxhxi4pc8qk",
+          "type": "vote",
+          "text": "Pyörisikö GTA VI Tarkastamon 10,5 metriä leveällä LED-seinällä (4032 × 1152 px)?",
+          "options": ["Kyllä", "Ei"],
+          "fact": "Testattu: input-lag oli merkittävä."
         },
         {
-          "id": "vapaaehtoiset",
-          "type": "closest",
-          "text": "Kuinka monta vapaaehtoista Oulu2026 tavoitteli mukaan hakukirjassaan?",
-          "correct": 20000,
-          "unit": "vapaaehtoista",
-          "fact": "Viime vuoden pikkujoulujen hakukirjavisasta"
-        },
-        {
-          "id": "tanssijat",
-          "type": "closest",
-          "text": "Montako oululaista tanssijaa esiintyy Oulu Dance Hackin julkisivuun projisoitavassa tanssielokuvassa?",
-          "correct": 1000,
-          "unit": "tanssijaa",
-          "fact": "Hakukirjan mukaan tuhat! Elokuva avaa viikon kestävän tanssin ja teknologian festivaalin."
+          "id": "k-mxhxvt0hg6h",
+          "type": "order",
+          "text": "Järjestä joulukonvehdit Oskarin makuun",
+          "items": ["Geisha", "Dacapo", "Joulusuklaa", "Pätkis", "Tryffelicrisp"],
+          "orderHint": "Paras ylimmäksi",
+          "fact": "Makuasioista sopii kiistellä."
         }
       ]
     },
     {
-      "title": "Järjestä",
-      "subtitle": "Napauta vaihtoehdot oikeaan järjestykseen",
+      "title": "Jyvät akanoista -nippelitietokierros",
+      "subtitle": "Tuplapisteet! Nyt erotellaan tietäjät arvaajista",
       "questions": [
         {
-          "id": "pyhat",
-          "type": "order",
-          "text": "Laita juhlapäivät kalenterijärjestykseen",
-          "orderHint": "Ensimmäisestä viimeiseen",
-          "items": ["Itsenäisyyspäivä", "Lucian päivä", "Jouluaatto", "Tapaninpäivä", "Loppiainen"]
+          "id": "k-mxhy72op2cy",
+          "type": "choice",
+          "text": "Kuka ohjasi Lumipallo-musikaalin?",
+          "options": ["Paul Garrington", "Douglas Pashley", "Nicky Shaw", "Johan Storgård"],
+          "answer": 0,
+          "double": true
         },
         {
-          "id": "kaupungit",
-          "type": "order",
-          "text": "Järjestä kaupungit pohjoisesta etelään",
-          "orderHint": "Pohjoisin ensin",
-          "items": ["Rovaniemi", "Oulu", "Kajaani", "Kokkola"]
+          "id": "k-mxhybs4p91h",
+          "type": "closest",
+          "text": "Mikä on Genelec 8340A SAM -studiomonitorin arvonlisäveroton hinta?",
+          "correct": 1348,
+          "unit": "euroa",
+          "fact": "Henkilöstömme saa Genelecin tuotteita vielä tämän vuoden hyvällä alennuksella",
+          "double": true
         },
         {
-          "id": "kulttuuripk",
-          "type": "order",
-          "text": "Järjestä Euroopan kulttuuripääkaupungit vuoden mukaan",
-          "orderHint": "Vanhin ensin",
-          "items": ["Helsinki", "Turku", "Tartto", "Oulu"],
-          "fact": "Helsinki 2000, Turku 2011, Tartto 2024, Oulu 2026."
+          "id": "k-mxhyeg3qzlj",
+          "type": "vote",
+          "text": "Kuka meistä on tänään ensimmäisenä tanssilattialla?",
+          "optionsFrom": "players",
+          "double": true
         },
         {
-          "id": "oulu2026-matka",
+          "id": "k-mxhyjdq4mx7",
           "type": "order",
           "text": "Järjestä Oulu2026-matkan vaiheet aikajärjestykseen",
           "orderHint": "Vanhimmasta uusimpaan",
@@ -203,99 +214,7 @@
             "Kulttuurisäätiö aloittaa",
             "Arktinen festivaali Bodøssä"
           ],
-          "fact": "2017, 2019, 2020, 2022 ja 2024. Oulu ja Bodø ovat kulttuuripääkaupunkien kaikkien aikojen pohjoisimmat."
-        }
-      ]
-    },
-    {
-      "title": "Kuka meistä?",
-      "subtitle": "Pisteet saa, jos äänestää samoin kuin enemmistö",
-      "questions": [
-        {
-          "id": "lahjat",
-          "type": "vote",
-          "text": "Kuka meistä ostaa joululahjat todennäköisimmin vasta aattona?",
-          "optionsFrom": "players"
-        },
-        {
-          "id": "ruoka",
-          "type": "vote",
-          "text": "Mikä on joulupöydän paras ruoka?",
-          "options": ["Kinkku", "Laatikot", "Rosolli", "Kalat", "Suklaa"]
-        },
-        {
-          "id": "tanssi",
-          "type": "vote",
-          "text": "Kuka meistä on tänään ensimmäisenä tanssilattialla?",
-          "optionsFrom": "players"
-        },
-        {
-          "id": "tapahtumakavija",
-          "type": "vote",
-          "text": "Kuka meistä näki vuonna 2026 eniten Oulu2026-tapahtumia?",
-          "optionsFrom": "players"
-        }
-      ]
-    },
-    {
-      "title": "Kulttuuripääkaupunkivuosi",
-      "subtitle": "Muistatko, mitä Oulussa tapahtui vuonna 2026?",
-      "questions": [
-        {
-          "id": "avajaiskaynnit",
-          "type": "closest",
-          "text": "Avajaisfestarit 16.–18.1. keräsivät yli kuinka monta käyntiä?",
-          "correct": 250000,
-          "unit": "käyntiä",
-          "fact": "Yli 250 000 käyntiä noin 200 tapahtumassa."
-        },
-        {
-          "id": "vuoden-kulku",
-          "type": "order",
-          "text": "Järjestä vuoden 2026 tapahtumat",
-          "orderHint": "Vanhimmasta uusimpaan",
-          "items": [
-            "Avajaisfestarit",
-            "Solstice Rukatunturin huipulla",
-            "Björk-näyttely avautuu",
-            "Lumipallo-musikaalin ensi-ilta"
-          ],
-          "fact": "16.1., juhannus, 13.11. ja 4.12."
-        },
-        {
-          "id": "vuoden-hetki",
-          "type": "vote",
-          "text": "Mikä oli vuoden 2026 paras Oulu2026-hetki?",
-          "options": [
-            "Avajaisfestarit",
-            "Solstice Rukalla",
-            "Lumo Art & Tech",
-            "Björk-näyttely",
-            "Lumipallo-musikaali"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Finaali",
-      "subtitle": "Tuplapisteet!",
-      "questions": [
-        {
-          "id": "porot",
-          "type": "choice",
-          "text": "Montako poroa mainitaan nimeltä klassisessa runossa A Visit from St. Nicholas (1823)?",
-          "options": ["6", "8", "9", "12"],
-          "answer": 1,
-          "double": true,
-          "fact": "Petteri Punakuono tuli mukaan vasta 1939."
-        },
-        {
-          "id": "joy",
-          "type": "choice",
-          "text": "Viimeinen biisi: mikä joululaulu soi?",
-          "melody": { "bpm": 100, "notes": "C6:1 B5:0.75 A5:0.25 G5:1.5 F5:0.5 E5:1 D5:1 C5:1.5" },
-          "options": ["Joy to the World", "Jouluyö, juhlayö", "Kulkuset", "Deck the Halls"],
-          "answer": 0,
+          "fact": "2017, 2019, 2020, 2022 ja 2024.",
           "double": true
         }
       ]
