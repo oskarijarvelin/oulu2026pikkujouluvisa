@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Poppins } from "next/font/google";
 import ThemeProvider from "@/components/providers/theme-provider";
+import LocalModeBanner from "@/components/games/local-mode-banner";
 
 // Oulu2026-brändikirja: Poppins (Poppins26) on digitaalisten sisältöjen kirjasin.
 const poppins = Poppins({
@@ -31,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="fi">
       <body className={poppins.className}>
-    
+        <LocalModeBanner />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
