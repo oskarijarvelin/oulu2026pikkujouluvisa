@@ -108,6 +108,33 @@
     "hint": "Selvitä ensin istumajärjestys: kuka voi istua vasemmassa reunassa?"
   },
   {
+    "id": "stream",
+    "kind": "oulu",
+    "title": "Lastenkulttuurikeskus",
+    "text": "Oulun uuden lastenkulttuurikeskuksen nimi syntyy, kun STEAM-sanaan (tiede, teknologia, insinööritaito, taide, matematiikka) lisätään yksi kirjain lukemisen kunniaksi. Mikä nimi on?",
+    "answers": ["stream"],
+    "points": 100,
+    "hint": "Lukeminen on englanniksi Reading."
+  },
+  {
+    "id": "pikisaari",
+    "kind": "oulu",
+    "title": "Saari ja ruukki",
+    "text": "Tämä Oulun keskustan kupeessa oleva saari on saanut nimensä siellä muinoin sijainneesta ruukista. Nyt siitä kehitetään luovaa saarta, jonka sydän on vanha villatehdas. Mikä saari?",
+    "answers": ["pikisaari"],
+    "points": 200,
+    "hint": "Ruukissa valmistettiin pikeä."
+  },
+  {
+    "id": "xulu",
+    "kind": "salakirjoitus",
+    "title": "Tanssiva salakirjoitus",
+    "text": "Oulun katutanssikulttuurilla on oma nimensä. Pura se, kun A = 1, B = 2, C = 3 … (englantilaiset aakkoset): 24 – 21 – 12 – 21",
+    "answers": ["xulu"],
+    "points": 200,
+    "hint": "Nimi muistuttaa kovasti kaupungin omaa nimeä."
+  },
+  {
     "id": "salaisuus",
     "kind": "finaali",
     "title": "Mestaripulma",

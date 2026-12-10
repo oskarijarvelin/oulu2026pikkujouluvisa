@@ -11,10 +11,13 @@
     { "id": "s9", "sana": "RIISIPUURO", "vihje": "Tästä etsitään mantelia", "points": 80 },
     { "id": "s10", "sana": "PIPARKAKKU", "vihje": "Leivotaan muotilla", "points": 80 },
     { "id": "s11", "sana": "TORIPOLLIISI", "vihje": "Oulun kauppatorin patsas", "points": 100 },
+    { "id": "s13", "sana": "REVONTULET", "vihje": "Aurora Revelare paljastaa niiden salaisuudet", "points": 80 },
+    { "id": "s14", "sana": "ILMAKITARA", "vihje": "Soitin, jonka MM-kisat pidetään Oulussa", "points": 80 },
+    { "id": "s15", "sana": "RAUHANKONE", "vihje": "Tekoälyä hyödyntävä lippulaivateos", "points": 80 },
     { "id": "s12", "sana": "KULTTUURIPÄÄKAUPUNKI", "vihje": "Sitä Oulu on vuonna 2026", "points": 150 }
   ],
   "haku": {
-    "sanat": ["JOULU", "LAHJA", "TONTTU", "KUUSI", "PORO", "REKI", "TÄHTI", "KYNTTILÄ", "MANTELI", "PIPARI", "GLÖGI", "SAUNA"],
+    "sanat": ["JOULU", "LAHJA", "TONTTU", "SAAMI", "PORO", "LUMO", "TÄHTI", "KYNTTILÄ", "MANTELI", "PIPARI", "GLÖGI", "SAUNA"],
     "points": 40,
     "bonus": 300
   }
