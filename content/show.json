@@ -89,52 +89,43 @@
         {
           "id": "kulkuset",
           "type": "choice",
-          "text": "Mikä joululaulu soi 8-bittisenä?",
-          "melody": {
-            "bpm": 170,
-            "wave": "square",
-            "notes": "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:0.5 E5:4 F5:1 F5:1 F5:1.5 F5:0.5 F5:1 E5:1 E5:1 E5:0.5 E5:0.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2"
-          },
+          "text": "Miten seuraavan biisin sanat jatkuvat?",
           "durationSec": 20,
-          "options": ["Tonttujen jouluyö", "Petteri Punakuono", "Kulkuset", "Joulupuu on rakennettu"],
-          "answer": 2
+          "options": [
+            "I used to roll the dice",
+            "It was a wicked and wild wind",
+            "I used to rule the world",
+            "I know Saint Peter won't call my name"
+          ],
+          "answer": 2,
+          "audio": "/audio/vivalavida.mp3"
         },
         {
           "id": "jouluyo",
           "type": "choice",
-          "text": "Mikä joululaulu soi kelloilla?",
-          "melody": { "bpm": 190, "notes": "G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6" },
+          "text": "Kuka esittää kappaleen All of Me",
           "durationSec": 20,
-          "options": ["Jouluyö, juhlayö", "Joy to the World", "Maa on niin kaunis", "Kulkuset"],
+          "options": ["John Legend", "Bruno Mars", "Coldplay", "Tom Odell"],
           "answer": 0,
-          "fact": "Franz Xaver Gruber sävelsi Stille Nacht -laulun vuonna 1818."
+          "audio": "/audio/allofme.mp3"
         },
         {
           "id": "wewish",
           "type": "choice",
-          "text": "Tämä soi TAKAPERIN. Mikä laulu se on?",
-          "melody": {
-            "bpm": 150,
-            "reverse": true,
-            "notes": "D5:1 G5:1 G5:0.5 A5:0.5 G5:0.5 F#5:0.5 E5:1 E5:1 E5:1 A5:1 A5:0.5 B5:0.5 A5:0.5 G5:0.5 F#5:1 D5:1 D5:1 B5:1 B5:0.5 C6:0.5 B5:0.5 A5:0.5 G5:1 E5:1 D5:0.5 D5:0.5 E5:1 A5:1 F#5:1 G5:2"
-          },
-          "durationSec": 25,
-          "options": ["Deck the Halls", "Jingle Bells", "Joy to the World", "We Wish You a Merry Christmas"],
-          "answer": 3
+          "text": "Kuka laulaa tässä Nightwishin klassikkokappaleessa?",
+          "durationSec": 40,
+          "options": ["Tarja Turunen", "Anette Olzon", "Johanna Kurkela", "Floor Jansen"],
+          "answer": 3,
+          "audio": "/audio/elan.mp3"
         },
         {
           "id": "deck",
           "type": "choice",
-          "text": "Viimeinen takaperin, nyt vaikeampi!",
-          "melody": {
-            "bpm": 150,
-            "reverse": true,
-            "wave": "triangle",
-            "notes": "G5:1.5 F5:0.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:0.5 E5:0.5 F5:0.5 D5:0.5 E5:1.5 D5:0.5 C5:1 B4:1 C5:2"
-          },
-          "durationSec": 25,
-          "options": ["Joy to the World", "Deck the Halls", "Jouluyö, juhlayö", "Petteri Punakuono"],
-          "answer": 1
+          "text": "Mitä Rayen tulevan aviomiehen tulisi tehdä?",
+          "durationSec": 30,
+          "options": ["Hold for me", "Holler", "Hurry up", "Come fast"],
+          "answer": 1,
+          "audio": "/audio/whereismyhusband.mp3"
         }
       ]
     },
@@ -155,12 +146,12 @@
           "text": "Mikä on Tarkastamon lattian suurin sallittu pintakuorma?",
           "correct": 600,
           "unit": "kg/m²",
-          "fact": "Vertailun vuoksi Genie Z-30 -kuukulkija painaa 6 500 kg."
+          "fact": "Genie Z-30 -kuukulkija painaa 6 500 kg."
         },
         {
           "id": "k-mxhxi4pc8qk",
           "type": "vote",
-          "text": "Pyörisikö GTA VI Tarkastamon 10,5 metriä leveällä LED-seinällä (4032 × 1152 px)?",
+          "text": "Pelaisitko GTA VI -peliä Tarkastamon 10,5 metriä leveällä LED-seinällä, jonka resoluutio on 4032 × 1152 px?",
           "options": ["Kyllä", "Ei"],
           "fact": "Testattu: input-lag oli merkittävä."
         },
@@ -198,23 +189,26 @@
         {
           "id": "k-mxhyeg3qzlj",
           "type": "vote",
-          "text": "Kenen porukka uskoo olevan tänään ensimmäisenä tanssilattialla?",
+          "text": "Kenen porukka uskoo olevan tänään pisimpään saunassa?",
           "optionsFrom": "players",
           "double": true
         },
         {
           "id": "k-mxhyjdq4mx7",
           "type": "order",
-          "text": "Järjestä Oulu2026-matkan vaiheet aikajärjestykseen",
+          "text": "Järjestä Euroopan kulttuuripääkaupungit sen mukaan, milloin ne olivat kulttuuripääkaupunkeja",
           "orderHint": "Vanhimmasta uusimpaan",
           "items": [
-            "Valtuusto päättää lähteä hakuun",
-            "Avoin ohjelmahaku",
-            "Esihakemus jätetään",
-            "Kulttuurisäätiö aloittaa",
-            "Arktinen festivaali Bodøssä"
+            "Uumaja",
+            "Aarhus",
+            "Leeuwarden",
+            "Matera",
+            "Kaunas",
+            "Bodø",
+            "Chemnitz"
           ],
-          "fact": "2017, 2019, 2020, 2022 ja 2024.",
+          "fact": "Uumaja 2014, Aarhus 2017, Leeuwarden 2018, Matera 2019, Kaunas 2022, Bodø 2024 ja Chemnitz 2025. Tänä vuonna vuorossa Oulu ja Trenčín.",
+          "durationSec": 45,
           "double": true
         }
       ]
