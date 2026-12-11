@@ -30,7 +30,7 @@
         {
           "id": "k-mxhvxwwnidi",
           "type": "vote",
-          "text": "Mikä on ollut vuoden paras näyttelymme?",
+          "text": "Minkä näyttelymme porukka valitsee vuoden parhaaksi?",
           "options": [
             "Fotografiska Tallinn: PLAY",
             "Ekho: Rauhankoneen kerroksia",
@@ -55,7 +55,7 @@
         {
           "id": "k-mxhwbtfizj0",
           "type": "vote",
-          "text": "Mikä on suosikkisi Lumipallon principal-rooleista?",
+          "text": "Mikä Lumipallon principal-rooleista on porukan suosikki?",
           "options": [
             "Krista (Petra Pääkkönen)",
             "Louhi (Saara Aalto)",
@@ -198,7 +198,7 @@
         {
           "id": "k-mxhyeg3qzlj",
           "type": "vote",
-          "text": "Kuka meistä on tänään ensimmäisenä tanssilattialla?",
+          "text": "Kenen porukka uskoo olevan tänään ensimmäisenä tanssilattialla?",
           "optionsFrom": "players",
           "double": true
         },
